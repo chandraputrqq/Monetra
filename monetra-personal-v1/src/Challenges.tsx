@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Plus, RotateCcw, Trash2, Flame, Trophy, Target, Check, X, Circle, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getLang } from './i18n'
-import { addDays, challengeBadges, challengeRule, challengeTitle, evaluateChallenge } from './features'
+import { addDays, challengeRule, challengeTitle, evaluateChallenge } from './features'
 import type { Challenge, ChallengeKind } from './features'
 
 type Tx = { id: string; amount: number; type: 'income' | 'expense'; category: string; date: string; recurringId?: string }
@@ -74,7 +74,6 @@ export function ChallengesPage({ challenges, transactions, today, money, onSave,
     const rank = (s: string) => (s === 'active' ? 0 : s === 'won' ? 1 : 2)
     return rank(a.r.status) - rank(b.r.status) || b.c.start.localeCompare(a.c.start)
   }), [challenges, transactions, today])
-  const badges = useMemo(() => challengeBadges(challenges, transactions, today), [challenges, transactions, today])
   const activeCount = rows.filter(x => x.r.status === 'active').length
   const wonCount = rows.filter(x => x.r.status === 'won').length
   const bestStreak = rows.reduce((m, x) => Math.max(m, x.r.streak), 0)
@@ -88,36 +87,28 @@ export function ChallengesPage({ challenges, transactions, today, money, onSave,
   const restart = (c: Challenge) => onSave({ ...c, id: uid(), start: today, createdAt: today })
 
   return <div className="page-stack chl-page">
-    <div className="page-heading page-enter"><div><div className="eyebrow"><span />{L('JADIKAN HEMAT SEBAGAI GAME', 'MAKE SAVING A GAME')}</div><h1>{L('Tantangan Hemat', 'Saving Challenges')}</h1><p>{L('Pilih tantangan, catat transaksi seperti biasa, dan MONETRA menghitung streakmu otomatis.', 'Pick a challenge, log transactions as usual, and MONETRA tracks your streak automatically.')}</p></div></div>
-
-    <section className="chl-stats page-enter">
-      <div className="panel chl-stat"><Flame size={18} /><strong>{bestStreak}</strong><span>{L('streak terbaik (hari)', 'best streak (days)')}</span></div>
-      <div className="panel chl-stat"><Target size={18} /><strong>{activeCount}</strong><span>{L('sedang berjalan', 'in progress')}</span></div>
-      <div className="panel chl-stat"><Trophy size={18} /><strong>{wonCount}</strong><span>{L('selesai', 'completed')}</span></div>
-    </section>
+    <div className="page-heading page-enter"><div><div className="eyebrow"><span />{L('JADIKAN HEMAT SEBAGAI GAME', 'MAKE SAVING A GAME')}</div><h1>{L('Tantangan Hemat', 'Saving Challenges')}</h1><p>{L('Pilih tantangan, catat transaksi seperti biasa, streak dihitung otomatis.', 'Pick a challenge and log as usual; your streak is tracked automatically.')}</p></div></div>
 
     <section className="panel chl-new page-enter">
-      <div className="panel-heading"><div><span className="panel-kicker">{L('MULAI BARU', 'START NEW')}</span><h2>{L('Pilih tantanganmu', 'Choose your challenge')}</h2></div></div>
-      <div className="chl-step first">{L('Langkah 1 — pilih aturan mainnya', 'Step 1 — pick the rules')}</div>
-      <div className="chl-kinds" role="radiogroup" aria-label={L('Jenis tantangan', 'Challenge type')}>
-        {KINDS.map(k => <button key={k.key} type="button" role="radio" aria-checked={kind === k.key} className={kind === k.key ? 'active' : ''} onClick={() => setKind(k.key)}>
-          <span aria-hidden="true">{k.icon}</span><strong>{k.name()}</strong><small>{k.desc()}</small>
-        </button>)}
+      <h2 className="chl-new-title">{L('Mulai tantangan baru', 'Start a new challenge')}</h2>
+      <div className="chl-group">
+        <span className="chl-lbl">{L('Aturan', 'Rule')}</span>
+        <div className="chl-seg kinds" role="radiogroup" aria-label={L('Jenis tantangan', 'Challenge type')}>
+          {KINDS.map(k => <button key={k.key} type="button" role="radio" aria-checked={kind === k.key} className={`chl-opt${kind === k.key ? ' active' : ''}`} onClick={() => setKind(k.key)}><span aria-hidden="true">{k.icon}</span>{k.name()}</button>)}
+        </div>
+        <p className="chl-hint">{KINDS.find(k => k.key === kind)?.desc()}</p>
       </div>
-      <div className="chl-step">{L('Langkah 2 — berapa lama kamu sanggup?', 'Step 2 — how long can you commit?')}</div>
-      <div className="chl-durs" role="radiogroup" aria-label={L('Durasi', 'Duration')}>
-        {DURATIONS.map(d => <button key={d.days} type="button" role="radio" aria-checked={days === d.days} className={`chl-dur${days === d.days ? ' active' : ''}`} onClick={() => setDays(d.days)}>
-          {days === d.days ? <span className="chl-dur-check"><Check size={13} strokeWidth={3.5} /></span> : d.tag ? <span className="chl-dur-tag">{d.tag()}</span> : null}
-          <span className="chl-dur-num">{d.days}<small>{L('hari', 'days')}</small></span>
-          <strong>{d.name()}</strong><span className="chl-dur-desc">{d.desc()}</span>
-          <span className="chl-lvl" aria-hidden="true">{[1, 2, 3, 4].map(i => <i key={i} className={i <= d.level ? 'f' : ''} />)}<b>{d.level_label()}</b></span>
-        </button>)}
+      <div className="chl-group">
+        <span className="chl-lbl">{L('Durasi', 'Duration')}</span>
+        <div className="chl-seg durs" role="radiogroup" aria-label={L('Durasi', 'Duration')}>
+          {DURATIONS.map(d => <button key={d.days} type="button" role="radio" aria-checked={days === d.days} className={`chl-opt${days === d.days ? ' active' : ''}`} onClick={() => setDays(d.days)}>{d.days} {L('hari', 'days')}</button>)}
+        </div>
       </div>
-      {kind === 'dailycap' && <label className="chl-field chl-cap"><span>{L('Batas belanja per hari (Rp)', 'Spending limit per day (Rp)')}</span>
+      {kind === 'dailycap' && <div className="chl-group"><label className="chl-field chl-cap"><span className="chl-lbl">{L('Batas belanja per hari (Rp)', 'Spending limit per day (Rp)')}</span>
         <input inputMode="numeric" value={group(cap)} onChange={e => setCap(digits(e.target.value))} placeholder="50.000" />
-      </label>}
-      <div className="chl-summary">
-        <span><CalendarDays size={16} /> {L('Mulai', 'Starts')} <b>{L('hari ini', 'today')}, {fmtDay(today)}</b> → {L('selesai', 'ends')} <b>{fmtDay(addDays(today, days - 1))}</b>. {L(`Kamu perlu menang ${days} hari berturut-turut.`, `You need to win ${days} days in a row.`)} {challengeRule({ id: '', kind, days, start: today, cap: Number(cap) }, money)}</span>
+      </label></div>}
+      <div className="chl-go">
+        <div className="chl-go-info"><strong>{L('Selesai', 'Ends')} {fmtDay(addDays(today, days - 1))}</strong><small>{challengeRule({ id: '', kind, days, start: today, cap: Number(cap) }, money)}</small></div>
         <button type="button" className="primary-button" onClick={start}><Plus size={16} /> {L('Mulai tantangan', 'Start challenge')}</button>
       </div>
       {error && <p className="chl-error" role="alert">{error}</p>}
@@ -138,33 +129,21 @@ export function ChallengesPage({ challenges, transactions, today, money, onSave,
         <StreakTrack days={r.days} today={today} won={r.status === 'won'} failedOn={r.failedOn} total={c.days} label={L(`${r.doneDays} dari ${c.days} hari berhasil`, `${r.doneDays} of ${c.days} days succeeded`)} />
         {(() => {
           const t = r.days.find(d => d.date === today)
-          const [tone, ttl, txt] = r.status === 'won'
-            ? ['won', L('Selamat, tantangan selesai! 🎉', 'Congrats, challenge complete! 🎉'), L('Semua hari berhasil kamu lewati. Cek lencana barumu di bawah.', 'You cleared every day. Check your new badges below.')]
+          const [tone, txt] = r.status === 'won'
+            ? ['won', L('Selamat, tantangan selesai! Lencanamu ada di Profil Hewan.', 'Challenge complete! Your badges are in the Animal Profile.')]
             : r.status === 'failed'
-              ? ['failed', L(`Streak berhenti di ${r.failedOn ? fmtDay(r.failedOn) : ''}.`, `Streak stopped on ${r.failedOn ? fmtDay(r.failedOn) : ''}.`), L('Tidak apa-apa, semua orang pernah gagal. Tekan “Mulai ulang” untuk mencoba lagi dari hari pertama.', 'No worries, everyone slips. Press “Restart” to try again from day one.')]
+              ? ['failed', L(`Streak berhenti di ${r.failedOn ? fmtDay(r.failedOn) : ''}. Tekan “Mulai ulang” untuk coba lagi.`, `Streak stopped on ${r.failedOn ? fmtDay(r.failedOn) : ''}. Press “Restart” to try again.`)]
               : t?.state === 'today'
-                ? ['today', L('Hari ini masih aman — belum ada pelanggaran aturan.', 'Today is still safe — no rule broken yet.'), L('Jaga sampai tengah malam, lalu kotak hari ini otomatis menjadi centang ✓. Kalau kamu mencatat transaksi yang melanggar aturan, kotak berubah merah dan streak berhenti.', 'Hold on until midnight and today turns into a ✓. Log a transaction that breaks the rule and it turns red and the streak stops.')]
-                : ['today', L('Tantangan sedang berjalan.', 'Challenge in progress.'), L('Catat transaksimu seperti biasa, streak dihitung otomatis.', 'Log your transactions as usual; the streak is tracked automatically.')]
-          return <div className={`chl-say ${tone}`}><div><b>{ttl}</b><p>{txt}</p></div></div>
+                ? ['today', L('Hari ini masih aman. Jaga sampai tengah malam.', 'Today is still safe. Hold on until midnight.')]
+                : ['today', L('Catat transaksi seperti biasa, streak dihitung otomatis.', 'Log as usual; the streak is tracked automatically.')]
+          return <p className={`chl-line ${tone}`}>{txt}</p>
         })()}
-        <div className="chl-legend" aria-hidden="true"><span><i className="ok" />{L('Berhasil', 'Won')}</span><span><i className="today" />{L('Hari ini (sedang dijaga)', 'Today (in progress)')}</span><span><i className="future" />{L('Belum tiba', 'Upcoming')}</span><span><i className="fail" />{L('Gagal (melanggar aturan)', 'Failed (rule broken)')}</span></div>
         <div className="chl-meta">
           <span>{L(`Hari ke-${r.dayNumber} dari ${c.days}`, `Day ${r.dayNumber} of ${c.days}`)}</span>
           <span><Flame size={13} /> {L(`Streak ${r.streak} hari`, `${r.streak}-day streak`)}</span>
           <span>{r.status === 'failed' && r.failedOn ? L(`Terhenti ${fmtDay(r.failedOn)}`, `Stopped ${fmtDay(r.failedOn)}`) : L(`Berakhir ${fmtDay(r.end)}`, `Ends ${fmtDay(r.end)}`)}</span>
         </div>
       </article>)}
-    </section>
-
-    <section className="panel page-enter">
-      <div className="panel-heading"><div><span className="panel-kicker">{L('KOLEKSI', 'COLLECTION')}</span><h2>{L('Lencana', 'Badges')}</h2></div><span className="chl-count">{badges.filter(b => b.earned).length}/{badges.length}</span></div>
-      {(['streak', 'win'] as const).map(g => <div key={g}>
-        <div className="chl-sec"><b>{g === 'streak' ? L('JALUR STREAK', 'STREAK PATH') : L('JALUR KEMENANGAN', 'VICTORY PATH')}</b><span>{g === 'streak' ? L('Berhasil berturut-turut tanpa putus', 'Succeed in a row without a break') : L('Selesaikan tantangan sampai akhir', 'Finish challenges to the end')}</span></div>
-        <div className="chl-badges">{badges.filter(b => b.group === g).map(b => <div key={b.key} className={b.earned ? 'earned' : ''}>
-          <span className="chl-badge-ic" aria-hidden="true">{b.earned || b.cur > 0 ? b.icon : '🔒'}</span><strong>{b.name}</strong><small>{b.hint}</small>
-          <div className="chl-bprog"><span style={{ width: `${b.cur / b.tot * 100}%` }} /></div><em>{b.earned ? L('Diraih ✓', 'Earned ✓') : `${b.cur}/${b.tot}`}</em>
-        </div>)}</div>
-      </div>)}
     </section>
   </div>
 }
