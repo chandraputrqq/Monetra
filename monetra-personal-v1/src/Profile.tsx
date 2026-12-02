@@ -1,11 +1,13 @@
 // Profil Hewan Keuangan: kepribadian keuangan dihitung otomatis dari data nyata
 // (transaksi, anggaran, target tabungan, utang), lalu bisa dikustomisasi pengguna.
-import { Check, Sparkles, ShieldAlert, Lightbulb, TrendingUp, Flame } from 'lucide-react'
+import { Check, Sparkles, ShieldAlert, Lightbulb, TrendingUp, Flame, Trophy } from 'lucide-react'
 import { getLang } from './i18n'
+import { challengeBadges } from './features'
+import type { Challenge } from './features'
 
 type Tx = { amount: number; type: 'income' | 'expense'; category: string; date: string }
 type Bud = { category: string; limit: number }
-type GoalLite = { target: number; saved: number; completed?: boolean; contributions?: { type: string }[] }
+type GoalLite = { target: number; saved: number; completed?: boolean; paused?: boolean; date?: string; contributions?: { type: string; date?: string }[] }
 type DebtLite = { direction: 'lent' | 'borrowed'; amount: number; due?: string; payments: { amount: number }[] }
 
 export type AnimalKey = 'ant' | 'squirrel' | 'owl' | 'lion' | 'cat' | 'butterfly' | 'fox' | 'turtle' | 'chick'
@@ -163,9 +165,38 @@ export function AnimalAvatar({ animal, accent, frame = 'ring', size = 30 }: { an
 const ACCENTS = ['#9bd6a5', '#c4a46a', '#88a9b8', '#d18b7e', '#b79fd8', '#e0c36a']
 const healthLabel = (h: number): S => h >= 75 ? ['Sangat sehat', 'Very healthy'] : h >= 50 ? ['Cukup sehat', 'Fairly healthy'] : ['Perlu perhatian', 'Needs attention']
 
-type PageProps = { analysis: Analysis; prefs: ProfilePrefs; onChange: (p: ProfilePrefs) => void; txCount: number }
+type ChlTx = { id: string; amount: number; type: 'income' | 'expense'; category: string; date: string; recurringId?: string }
+type PageProps = { analysis: Analysis; prefs: ProfilePrefs; onChange: (p: ProfilePrefs) => void; txCount: number; goals: GoalLite[]; challenges: Challenge[]; transactions: ChlTx[]; today: string }
 
-export function ProfilePage({ analysis: a, prefs, onChange, txCount }: PageProps) {
+// Pencapaian: lencana tabungan + lencana tantangan hemat (hari tanpa belanja), dikumpulkan di Profil
+function AchievementsSection({ goals, challenges, transactions, today }: { goals: GoalLite[]; challenges: Challenge[]; transactions: ChlTx[]; today: string }) {
+  const pct = (g: GoalLite) => (g.target > 0 ? Math.min(100, Math.max(0, (g.saved / g.target) * 100)) : 0)
+  const deposits = goals.flatMap(g => (g.contributions || []).filter(c => c.type === 'deposit'))
+  const saving = [
+    { name: L('Target Pertama', 'First Goal Created'), detail: L('Buat target tabungan pertamamu.', 'Create your first savings target.'), earned: goals.length > 0 },
+    { name: L('Setoran Pertama', 'First Contribution'), detail: L('Catat setoran ke salah satu target.', 'Record a contribution to any goal.'), earned: deposits.length > 0 },
+    { name: L('Rajin Menabung', 'Consistent Saver'), detail: L('Menabung di tiga tanggal berbeda.', 'Contribute on three different dates.'), earned: new Set(deposits.map(c => c.date)).size >= 3 },
+    { name: L('Setengah Jalan', 'Halfway Champion'), detail: L('Capai minimal 50% di satu target.', 'Reach at least 50% on a goal.'), earned: goals.some(g => pct(g) >= 50) },
+    { name: L('Target Tercapai', 'Goal Achieved'), detail: L('Selesaikan satu target tabungan.', 'Complete a savings goal.'), earned: goals.some(g => g.completed || g.saved >= g.target) }
+  ]
+  const badges = challengeBadges(challenges, transactions, today)
+  const total = saving.length + badges.length
+  const got = saving.filter(x => x.earned).length + badges.filter(x => x.earned).length
+  return <section className="panel pf-achievements page-enter">
+    <div className="panel-heading"><div><span className="panel-kicker">{L('LANGKAH KECIL, HASIL BESAR', 'SMALL STEPS ADD UP')}</span><h2>{L('Pencapaian', 'Achievements')}</h2></div><span className="achievement-count">{got}/{total}</span></div>
+    <div className="chl-sec"><b>{L('TABUNGAN', 'SAVINGS')}</b><span>{saving.filter(x => x.earned).length}/{saving.length}</span></div>
+    <div className="achievement-grid">{saving.map(a => <div className={`achievement-item ${a.earned ? 'earned' : ''}`} key={a.name}><div><Trophy size={17} /></div><strong>{a.name}</strong><span>{a.detail}</span><small>{a.earned ? L('Terbuka', 'Unlocked') : L('Belum terbuka', 'Not yet unlocked')}</small></div>)}</div>
+    {(['streak', 'win'] as const).map(g => <div key={g}>
+      <div className="chl-sec"><b>{g === 'streak' ? L('HARI TANPA BELANJA · STREAK', 'NO-SPEND DAYS · STREAK') : L('TANTANGAN HEMAT · KEMENANGAN', 'CHALLENGES · VICTORY')}</b><span>{g === 'streak' ? L('Berhasil berturut-turut tanpa putus', 'Succeed in a row without a break') : L('Selesaikan tantangan sampai akhir', 'Finish challenges to the end')}</span></div>
+      <div className="chl-badges">{badges.filter(b => b.group === g).map(b => <div key={b.key} className={b.earned ? 'earned' : ''}>
+        <span className="chl-badge-ic" aria-hidden="true">{b.earned || b.cur > 0 ? b.icon : '🔒'}</span><strong>{b.name}</strong><small>{b.hint}</small>
+        <div className="chl-bprog"><span style={{ width: `${b.cur / b.tot * 100}%` }} /></div><em>{b.earned ? L('Diraih ✓', 'Earned ✓') : `${b.cur}/${b.tot}`}</em>
+      </div>)}</div>
+    </div>)}
+  </section>
+}
+
+export function ProfilePage({ analysis: a, prefs, onChange, txCount, goals, challenges, transactions, today }: PageProps) {
   const animal = resolveAnimal(prefs, a)
   const auto = animalOf(a.key)
   const set = (patch: Partial<ProfilePrefs>) => onChange({ ...prefs, ...patch })
@@ -212,6 +243,8 @@ export function ProfilePage({ analysis: a, prefs, onChange, txCount }: PageProps
         <div className="pf-metrics">{metrics.map(m => <div key={m.label}><small>{m.label}</small><strong>{m.value}</strong></div>)}</div>
       </section>
     </div>
+
+    <AchievementsSection goals={goals} challenges={challenges} transactions={transactions} today={today} />
 
     <section className="panel pf-custom page-enter">
       <div className="panel-heading"><div><span className="panel-kicker">{L('KUSTOMISASI', 'CUSTOMISE')}</span><h2>{L('Atur profilmu', 'Make it yours')}</h2></div><span className="autosave-indicator">{L('Tersimpan otomatis', 'Auto-saved')}</span></div>
