@@ -184,3 +184,67 @@ path.recharts-curve.recharts-tooltip-cursor,line.recharts-tooltip-cursor{stroke:
 .recharts-wrapper,.recharts-surface{outline:none}
 html[data-theme="light"] path.recharts-rectangle.recharts-tooltip-cursor,html[data-theme="light"] rect.recharts-tooltip-cursor{fill:rgba(5,150,105,.08)!important}
 html[data-theme="light"] path.recharts-curve.recharts-tooltip-cursor{stroke:rgba(5,150,105,.45)!important}
+
+/* Target Tabungan versi simpel: 2 kartu ringkasan, tanpa celah di grid */
+.goals-overview.simple{grid-template-columns:repeat(2,minmax(0,1fr))}
+.goals-overview.simple .goal-overview-card{min-height:118px}
+@media(max-width:560px){.goals-overview.simple{grid-template-columns:1fr}}
+.goals-page .dash-more>.goals-insights-grid{margin-top:4px}
+.pf-achievements .achievement-grid{margin-bottom:6px}
+
+/* Tantangan Hemat versi simpel */
+.chl-new{display:grid;gap:18px}
+.chl-new-title{margin:0;font-size:17px;font-weight:500}
+.chl-group{display:grid;gap:8px;min-width:0}
+.chl-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chl-seg{display:grid;gap:8px}
+.chl-seg.kinds{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chl-seg.durs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chl-opt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--soft);font:inherit;font-size:14px;text-align:center;cursor:pointer;transition:border-color .2s ease,background .2s ease,color .2s ease}
+.chl-opt:hover{border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.chl-opt.active{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-weight:500}
+.chl-hint{margin:0;font-size:13px;color:var(--muted)}
+.chl-new .chl-cap{max-width:none;margin:0}
+.chl-new .chl-cap input{width:100%;min-width:0;box-sizing:border-box}
+.chl-go{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;border-top:1px solid var(--line)}
+.chl-go-info{display:grid;gap:2px;min-width:0}
+.chl-go-info strong{font-size:14px;font-weight:500;color:var(--text)}
+.chl-go-info small{font-size:12px;line-height:1.45;color:var(--muted)}
+.chl-go .primary-button{flex:none;white-space:nowrap}
+@media(max-width:640px){
+  .chl-seg.kinds{grid-template-columns:1fr}
+  .chl-seg.kinds .chl-opt{justify-content:flex-start}
+  .chl-go{flex-direction:column;align-items:stretch}
+  .chl-go .primary-button{width:100%;justify-content:center}
+}
+.chl-line{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.chl-line.won{color:var(--green)}
+.chl-line.failed{color:var(--red,#e07a6e)}
+
+/* Utang versi simpel + split bill */
+.debt-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.debt-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.debt-seg button{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;transition:background .2s ease,color .2s ease}
+.debt-seg button:hover{color:var(--soft)}
+.debt-seg button.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:500}
+.debt-seg em{font-style:normal;font-size:12px;min-width:22px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);text-align:center}
+.debt-more{padding:2px 0 12px 44px;display:grid;gap:10px}
+.debt-more-actions{display:flex;gap:8px;flex-wrap:wrap}
+.debt-more .secondary-button.danger{color:var(--red,#e07a6e)}
+.sb-note{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.sb-block{display:grid;gap:8px}
+.sb-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sb-add{display:flex;gap:8px}.sb-add input{flex:1;min-width:0}
+.sb-tags{display:flex;flex-wrap:wrap;gap:6px}
+.sb-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-size:13px}
+.sb-tag button{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:0;background:transparent;color:inherit;cursor:pointer}
+.sb-tag button:hover{background:color-mix(in srgb,var(--green) 25%,transparent)}
+.sb-check{display:flex!important;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.sb-check input{width:auto;min-width:0}
+.sb-mode{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sb-list{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;font-size:14px}
+.sb-row+.sb-row{border-top:1px solid var(--line)}
+.sb-row input{width:140px;min-width:0;text-align:right}
+.sb-row.me{background:color-mix(in srgb,var(--green) 8%,transparent)}
+@media(max-width:560px){.debt-more{padding-left:0}}
