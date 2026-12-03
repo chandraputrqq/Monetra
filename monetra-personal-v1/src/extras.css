@@ -270,10 +270,15 @@ html[data-theme="light"] path.recharts-curve.recharts-tooltip-cursor{stroke:rgba
 .bg-bar{grid-column:1/-1;height:5px}
 @media(max-width:560px){.bg-row{grid-template-columns:auto minmax(0,1fr)}.bg-input{grid-column:1/-1;order:3}.bg-bar{order:4}.bg-list,.bg-summary{padding-left:16px;padding-right:16px}}
 
-/* ===== Popup: selalu muat di layar, bisa di-scroll, tombol aksi tetap terlihat ===== */
-.modal-backdrop{display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
-.modal-backdrop .modal:not(.pie-pop){--mp:23px;padding:var(--mp);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;margin:auto}
-.modal-backdrop .modal:not(.pie-pop) .modal-actions{position:sticky;bottom:0;z-index:2;margin:0 calc(var(--mp)*-1) calc(var(--mp)*-1);padding:14px var(--mp) var(--mp);background:inherit;border-top:1px solid var(--line)}
+/* ===== Popup: selalu muat di layar, ukuran stabil, tombol aksi menempel di dasar ===== */
+.modal-backdrop{display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+.modal-backdrop .modal:not(.pie-pop){--mp:20px;padding:var(--mp);gap:12px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin:auto}
+/* Kalau ada tombol aksi: padding bawah dipindah ke tombolnya agar posisi sticky pas di dasar */
+.modal-backdrop .modal:not(.pie-pop):has(>.modal-actions){padding-bottom:0}
+.modal-backdrop .modal:not(.pie-pop)>.modal-actions{position:sticky;bottom:0;z-index:2;flex:none;margin:0 calc(var(--mp)*-1);padding:12px var(--mp) var(--mp);background:inherit;border-top:1px solid var(--line)}
+.modal-backdrop .modal:not(.pie-pop)>.modal-head{flex:none}
+/* Catatan/deskripsi: tinggi tetap supaya popup tidak melebar saat mengetik */
+.modal textarea{resize:none;height:84px;min-height:84px;max-height:84px;overflow-y:auto}
 @media(max-width:650px){.modal-backdrop .modal:not(.pie-pop){max-height:92dvh;margin:0 auto 0}}
 
 /* Label dengan "(optional)": teks dan keterangan satu baris, kolom sejajar */
@@ -305,3 +310,18 @@ html{scrollbar-gutter:stable}
 }
 /* Saat popup terbuka, halaman di belakang tidak punya scrollbar sendiri (tidak ada bar ganda) */
 html:has(.modal-backdrop){overflow:hidden}
+
+/* ===== Sidebar diciutkan: logo tidak gepeng + animasi ===== */
+.brand-toggle .brand-mark{flex:none;width:26px;height:26px;min-width:26px;aspect-ratio:1/1}
+.brand-toggle .brand-mark span{flex:none;transition:transform var(--sb-dur) var(--sb-ease)}
+@media(min-width:651px){
+  .app-shell .brand-toggle{gap:10px;transition:gap var(--sb-dur) var(--sb-ease),background .2s ease}
+  .app-shell.is-rail .brand-toggle{gap:0}
+  .app-shell .brand-toggle .brand-mark{transition:box-shadow .25s ease}
+  .app-shell.is-rail .brand-toggle .brand-mark span{transform:rotate(135deg) scale(.92)}
+  .app-shell.is-rail .brand-toggle .brand-mark{animation:brand-rail-in .55s var(--sb-ease)}
+  .app-shell:not(.is-rail) .brand-toggle .brand-mark{animation:brand-rail-out .55s var(--sb-ease)}
+}
+@keyframes brand-rail-in{0%{transform:scale(1)}30%{transform:scale(.8) rotate(-14deg)}65%{transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes brand-rail-out{0%{transform:scale(1)}30%{transform:scale(.84) rotate(14deg)}65%{transform:scale(1.1) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.app-shell .brand-toggle .brand-mark{animation:none!important}}
