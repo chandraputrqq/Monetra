@@ -20,11 +20,6 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.page-enter,.metric-card{opacity:1!important;transform:none!important}}
 
 /* MONETRA refinement: consistent Indonesian amount fields and emerald browser chrome */
-html{scrollbar-width:thin;scrollbar-color:#10b981 #111511}
-*::-webkit-scrollbar{width:9px;height:9px}
-*::-webkit-scrollbar-track{background:#111511}
-*::-webkit-scrollbar-thumb{background:#527e5b;border:2px solid #111511;border-radius:20px}
-*::-webkit-scrollbar-thumb:hover{background:#34d399}
 .metric-card-button{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s ease,transform .2s ease,background .2s ease}
 .metric-card-button:hover{border-color:#34d3994d;transform:translateY(-2px);background:linear-gradient(145deg,#1d241e,#171a17)}
 .metric-card-button:focus-visible{outline:2px solid #34d399;outline-offset:3px}
@@ -169,13 +164,6 @@ td{font-size:12px}th{font-size:12px}.text-link{font-size:12px}.help-card p{font-
 @media(max-width:650px){.natasya-backdrop{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.natasya-drawer{height:100dvh;bottom:0}.nat-chips{scrollbar-width:none}.nat-chips::-webkit-scrollbar{display:none}}
 
 /* ===== v4: scrollbar tipis & elegan, fokus ke chat Natasya, kartu Utang stabil ===== */
-html{scrollbar-width:thin;scrollbar-color:#ffffff24 transparent}
-*{scrollbar-width:thin;scrollbar-color:#ffffff1f transparent}
-*::-webkit-scrollbar{width:6px;height:6px;background:transparent}
-*::-webkit-scrollbar-track{background:transparent;border:0}
-*::-webkit-scrollbar-thumb{background:#ffffff1f;border:0;border-radius:10px}
-*::-webkit-scrollbar-thumb:hover{background:#ffffff42}
-*::-webkit-scrollbar-corner{background:transparent}
 .nat-body{scrollbar-color:#ffffff1f transparent}
 .nat-chips{scrollbar-width:none}.nat-chips::-webkit-scrollbar{display:none;height:0}
 .reminder-copy strong{letter-spacing:.2px}
