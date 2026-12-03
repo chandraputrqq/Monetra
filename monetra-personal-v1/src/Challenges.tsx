@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, RotateCcw, Trash2, Flame, Trophy, Target, Check, X, Circle, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Plus, RotateCcw, Trash2, Flame, Trophy, Target, Check, X, Circle, CalendarDays, ChevronLeft, ChevronRight, Ban, ShoppingBag, Sprout } from 'lucide-react'
 import { getLang } from './i18n'
 import { addDays, challengeRule, challengeTitle, evaluateChallenge } from './features'
 import type { Challenge, ChallengeKind } from './features'
@@ -10,16 +10,16 @@ type Props = {
   onSave: (c: Challenge) => void; onDelete: (id: string) => void
 }
 const L = (id: string, en: string) => (getLang() === 'id' ? id : en)
-const KINDS: { key: ChallengeKind; icon: string; name: () => string; desc: () => string }[] = [
-  { key: 'nospend', icon: '🚫', name: () => L('Hari Tanpa Belanja', 'No-Spend Days'), desc: () => L('Tidak keluar uang sama sekali.', 'Spend nothing at all.') },
-  { key: 'nowants', icon: '🛍️', name: () => L('Tanpa Belanja & Hiburan', 'No Shopping & Fun'), desc: () => L('Tahan jajan belanja dan hiburan.', 'Skip shopping and entertainment.') },
-  { key: 'dailycap', icon: '🎯', name: () => L('Batas Harian', 'Daily Limit'), desc: () => L('Belanja harian di bawah batasmu.', 'Keep daily spending under your cap.') }
+const KINDS: { key: ChallengeKind; icon: typeof Ban; name: () => string; desc: () => string }[] = [
+  { key: 'nospend', icon: Ban, name: () => L('Hari Tanpa Belanja', 'No-Spend Days'), desc: () => L('Tidak keluar uang sama sekali.', 'Spend nothing at all.') },
+  { key: 'nowants', icon: ShoppingBag, name: () => L('Tanpa Belanja & Hiburan', 'No Shopping & Fun'), desc: () => L('Tahan jajan belanja dan hiburan.', 'Skip shopping and entertainment.') },
+  { key: 'dailycap', icon: Target, name: () => L('Batas Harian', 'Daily Limit'), desc: () => L('Belanja harian di bawah batasmu.', 'Keep daily spending under your cap.') }
 ]
 const DURATIONS: { days: number; level: number; name: () => string; desc: () => string; level_label: () => string; tag?: () => string }[] = [
   { days: 3, level: 1, name: () => L('Pemanasan', 'Warm-up'), desc: () => L('Coba dulu, cocok untuk pemula.', 'Try it out, great for beginners.'), level_label: () => L('Mudah', 'Easy') },
   { days: 7, level: 2, name: () => L('Seminggu Penuh', 'A Full Week'), desc: () => L('Langkah awal yang pas.', 'A solid first step.'), level_label: () => L('Sedang', 'Medium') },
   { days: 14, level: 3, name: () => L('Dua Minggu', 'Two Weeks'), desc: () => L('Kebiasaan mulai terbentuk.', 'A habit starts to form.'), level_label: () => L('Menantang', 'Challenging') },
-  { days: 30, level: 4, name: () => L('Sebulan Penuh', 'A Full Month'), desc: () => L('Untuk yang benar-benar serius.', 'For the truly committed.'), level_label: () => L('Sulit', 'Hard'), tag: () => L('⭐ Master', '⭐ Master') }
+  { days: 30, level: 4, name: () => L('Sebulan Penuh', 'A Full Month'), desc: () => L('Untuk yang benar-benar serius.', 'For the truly committed.'), level_label: () => L('Sulit', 'Hard'), tag: () => L('Master', 'Master') }
 ]
 const fmtWeekday = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(getLang() === 'id' ? 'id-ID' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' })
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -94,7 +94,7 @@ export function ChallengesPage({ challenges, transactions, today, money, onSave,
       <div className="chl-group">
         <span className="chl-lbl">{L('Aturan', 'Rule')}</span>
         <div className="chl-seg kinds" role="radiogroup" aria-label={L('Jenis tantangan', 'Challenge type')}>
-          {KINDS.map(k => <button key={k.key} type="button" role="radio" aria-checked={kind === k.key} className={`chl-opt${kind === k.key ? ' active' : ''}`} onClick={() => setKind(k.key)}><span aria-hidden="true">{k.icon}</span>{k.name()}</button>)}
+          {KINDS.map(k => <button key={k.key} type="button" role="radio" aria-checked={kind === k.key} className={`chl-opt${kind === k.key ? ' active' : ''}`} onClick={() => setKind(k.key)}><k.icon size={16} aria-hidden="true" />{k.name()}</button>)}
         </div>
         <p className="chl-hint">{KINDS.find(k => k.key === kind)?.desc()}</p>
       </div>
@@ -115,10 +115,10 @@ export function ChallengesPage({ challenges, transactions, today, money, onSave,
     </section>
 
     <section className="chl-list">
-      {rows.length === 0 && <div className="panel chl-empty page-enter"><span aria-hidden="true">🌱</span><h2>{L('Belum ada tantangan', 'No challenges yet')}</h2><p>{L('Mulai dengan “7 hari tanpa belanja”. Kecil tapi terasa.', 'Start with “7 no-spend days”. Small but noticeable.')}</p></div>}
+      {rows.length === 0 && <div className="panel chl-empty page-enter"><span aria-hidden="true"><Sprout size={26} /></span><h2>{L('Belum ada tantangan', 'No challenges yet')}</h2><p>{L('Mulai dengan “7 hari tanpa belanja”. Kecil tapi terasa.', 'Start with “7 no-spend days”. Small but noticeable.')}</p></div>}
       {rows.map(({ c, r }) => <article key={c.id} className={`panel chl-card ${r.status}`}>
         <div className="chl-card-top">
-          <div><span className={`chl-status ${r.status}`}>{r.status === 'active' ? L('Berjalan', 'Active') : r.status === 'won' ? L('Selesai 🎉', 'Completed 🎉') : L('Gagal', 'Failed')}</span>
+          <div><span className={`chl-status ${r.status}`}>{r.status === 'active' ? L('Berjalan', 'Active') : r.status === 'won' ? L('Selesai', 'Completed') : L('Gagal', 'Failed')}</span>
             <h3>{challengeTitle(c, money)}</h3><p>{challengeRule(c, money)}</p></div>
           <div className="chl-card-actions">
             {r.status !== 'active' && <button type="button" className="secondary-button" onClick={() => restart(c)}><RotateCcw size={14} /> {L('Mulai ulang', 'Restart')}</button>}
