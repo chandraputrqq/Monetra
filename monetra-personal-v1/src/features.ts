@@ -81,16 +81,16 @@ export function challengeBadges(list: Challenge[], all: Tx[], today: string): Ba
   const mk = (key: string, icon: string, name: string, hint: string, cur: number, tot: number, group: Badge['group']): Badge =>
     ({ key, icon, name, hint, cur: Math.min(cur, tot), tot, earned: cur >= tot, group })
   return [
-    mk('first', '🌱', L('Langkah Pertama', 'First Step'), L('Mulai tantangan pertamamu.', 'Start your first challenge.'), list.length, 1, 'streak'),
-    mk('s3', '🔥', L('Streak 3 Hari', '3-Day Streak'), L('Berhasil 3 hari berturut-turut.', 'Succeed 3 days in a row.'), best, 3, 'streak'),
-    mk('s7', '⚡', L('Streak 7 Hari', '7-Day Streak'), L('Berhasil 7 hari berturut-turut.', 'Succeed 7 days in a row.'), best, 7, 'streak'),
-    mk('s14', '💪', L('Streak 14 Hari', '14-Day Streak'), L('Berhasil 14 hari berturut-turut.', 'Succeed 14 days in a row.'), best, 14, 'streak'),
-    mk('s30', '👑', L('Streak 30 Hari', '30-Day Streak'), L('Berhasil 30 hari berturut-turut.', 'Succeed 30 days in a row.'), best, 30, 'streak'),
-    mk('w1', '🏅', L('Pemenang', 'Winner'), L('Selesaikan 1 tantangan.', 'Finish 1 challenge.'), won, 1, 'win'),
-    mk('w3', '🏆', L('Hemat Sejati', 'True Saver'), L('Selesaikan 3 tantangan.', 'Finish 3 challenges.'), won, 3, 'win'),
-    mk('w5', '💎', L('Legenda Hemat', 'Saving Legend'), L('Selesaikan 5 tantangan.', 'Finish 5 challenges.'), won, 5, 'win'),
-    mk('cap', '🎯', L('Penjaga Batas', 'Limit Keeper'), L('Menangkan 1 tantangan Batas Harian.', 'Win 1 Daily Limit challenge.'), capWins, 1, 'win'),
-    mk('all', '🌟', L('Serba Bisa', 'All-Rounder'), L('Menangkan ketiga jenis tantangan.', 'Win all three challenge types.'), kindsWon, 3, 'win')
+    mk('first', 'sprout', L('Langkah Pertama', 'First Step'), L('Mulai tantangan pertamamu.', 'Start your first challenge.'), list.length, 1, 'streak'),
+    mk('s3', 'flame', L('Streak 3 Hari', '3-Day Streak'), L('Berhasil 3 hari berturut-turut.', 'Succeed 3 days in a row.'), best, 3, 'streak'),
+    mk('s7', 'zap', L('Streak 7 Hari', '7-Day Streak'), L('Berhasil 7 hari berturut-turut.', 'Succeed 7 days in a row.'), best, 7, 'streak'),
+    mk('s14', 'dumbbell', L('Streak 14 Hari', '14-Day Streak'), L('Berhasil 14 hari berturut-turut.', 'Succeed 14 days in a row.'), best, 14, 'streak'),
+    mk('s30', 'crown', L('Streak 30 Hari', '30-Day Streak'), L('Berhasil 30 hari berturut-turut.', 'Succeed 30 days in a row.'), best, 30, 'streak'),
+    mk('w1', 'medal', L('Pemenang', 'Winner'), L('Selesaikan 1 tantangan.', 'Finish 1 challenge.'), won, 1, 'win'),
+    mk('w3', 'trophy', L('Hemat Sejati', 'True Saver'), L('Selesaikan 3 tantangan.', 'Finish 3 challenges.'), won, 3, 'win'),
+    mk('w5', 'gem', L('Legenda Hemat', 'Saving Legend'), L('Selesaikan 5 tantangan.', 'Finish 5 challenges.'), won, 5, 'win'),
+    mk('cap', 'target', L('Penjaga Batas', 'Limit Keeper'), L('Menangkan 1 tantangan Batas Harian.', 'Win 1 Daily Limit challenge.'), capWins, 1, 'win'),
+    mk('all', 'star', L('Serba Bisa', 'All-Rounder'), L('Menangkan ketiga jenis tantangan.', 'Win all three challenge types.'), kindsWon, 3, 'win')
   ]
 }
 
