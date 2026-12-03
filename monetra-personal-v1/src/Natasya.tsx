@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { Sparkles, X, ArrowUp, Trash2, Mic } from 'lucide-react'
+import { Sparkles, X, ArrowUp, Trash2, Mic, Hand, Lightbulb, ChartNoAxesCombined, Coins, Target, AlertTriangle, Calendar, TrendingDown, TrendingUp, Search, Repeat, Mail, PiggyBank, Scale, CalendarDays, Trophy, CircleHelp } from 'lucide-react'
 import { t, getLang } from './i18n'
 import { answerQuestion, dailyInsight, greeting, postSaveInsight } from './natasya-brain'
 import type { BotAction, BotResult, Budget, DebtLite, Draft, GoalLite, Tx } from './natasya-brain'
@@ -23,12 +23,12 @@ const FB: Record<string, [string, string]> = {
   'n.planSet': ['Pembagian amplop diperbarui', 'Envelope split updated'], 'n.markSet': ['Langganan ditandai', 'Subscription marked'],
 }
 const tn = (k: string): string => { const v = t(k); return v === k && FB[k] ? FB[k][getLang() === 'id' ? 0 : 1] : v }
-const QUICK: { icon: string; key: string }[] = [
-  { icon: '👋', key: 'n.q9' }, { icon: '✨', key: 'n.q10' },
-  { icon: '💡', key: 'n.q1' }, { icon: '📊', key: 'n.q2' }, { icon: '💰', key: 'n.q3' }, { icon: '🎯', key: 'n.q4' },
-  { icon: '⚠️', key: 'n.q5' }, { icon: '📅', key: 'n.q6' }, { icon: '📉', key: 'n.q7' },
-  { icon: '🔎', key: 'n.q15' }, { icon: '🔁', key: 'n.q16' }, { icon: '💌', key: 'n.q17' }, { icon: '🪙', key: 'n.q18' },
-  { icon: '🔮', key: 'n.q11' }, { icon: '🆚', key: 'n.q12' }, { icon: '🗓️', key: 'n.q13' }, { icon: '🏆', key: 'n.q14' }, { icon: '❓', key: 'n.q8' }
+const QUICK: { icon: typeof Hand; key: string }[] = [
+  { icon: Hand, key: 'n.q9' }, { icon: Sparkles, key: 'n.q10' },
+  { icon: Lightbulb, key: 'n.q1' }, { icon: ChartNoAxesCombined, key: 'n.q2' }, { icon: Coins, key: 'n.q3' }, { icon: Target, key: 'n.q4' },
+  { icon: AlertTriangle, key: 'n.q5' }, { icon: Calendar, key: 'n.q6' }, { icon: TrendingDown, key: 'n.q7' },
+  { icon: Search, key: 'n.q15' }, { icon: Repeat, key: 'n.q16' }, { icon: Mail, key: 'n.q17' }, { icon: PiggyBank, key: 'n.q18' },
+  { icon: TrendingUp, key: 'n.q11' }, { icon: Scale, key: 'n.q12' }, { icon: CalendarDays, key: 'n.q13' }, { icon: Trophy, key: 'n.q14' }, { icon: CircleHelp, key: 'n.q8' }
 ]
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 // 1.2 to 2 seconds: ~1.5s by default, a little longer for long answers (never feels sluggish).
@@ -285,7 +285,7 @@ export function NatasyaChat(props: ChatProps) {
         </div>}
       </div>)}
       {onlyGreeting && !typing && <div className="nat-quick" aria-label={tn('n.quickLabel')}>
-        {QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true">{q.icon}</span>{tn(q.key)}</button>)}
+        {QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true"><q.icon size={14} /></span>{tn(q.key)}</button>)}
       </div>}
       {typing && <div className="nat-msg bot nat-typing" role="status" aria-live="polite">
         <span className="nat-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -294,7 +294,7 @@ export function NatasyaChat(props: ChatProps) {
       <div ref={endRef} />
     </div>
     {!onlyGreeting && <div className="nat-chips" aria-label={tn('n.quickLabel')}>
-      {strip ? strip.map(f => <button key={f} onClick={() => send(f)}>{f}</button>) : QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true">{q.icon}</span> {tn(q.key)}</button>)}
+      {strip ? strip.map(f => <button key={f} onClick={() => send(f)}>{f}</button>) : QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true"><q.icon size={14} /></span> {tn(q.key)}</button>)}
     </div>}
     <form className="nat-form" onSubmit={submit}>
       <input value={input} onChange={e => setInput(e.target.value)} placeholder={live ? tn('n.listening') : tn('n.placeholder')} aria-label={tn('n.placeholder')} />
