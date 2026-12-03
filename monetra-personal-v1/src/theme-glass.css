@@ -161,9 +161,6 @@ html[data-theme="light"] .form-error{color:#892d1f}
 html[data-theme="light"] .confirm-modal p{color:#63685f}
 html[data-theme="light"] .confirm-icon{color:#803628}
 html[data-theme="light"] .toast{background:#e6ebe7;color:#223525}
-html[data-theme="light"] html{scrollbar-color:#10b981 #f3f5f3}
-html[data-theme="light"] *::-webkit-scrollbar-track{background:#f3f5f3}
-html[data-theme="light"] *::-webkit-scrollbar-thumb{background:#8ba390;border:2px solid #f3f5f3}
 html[data-theme="light"] .metric-card-button:hover{background:linear-gradient(145deg,#edefed,#f1f2f1)}
 html[data-theme="light"] .metric-icon.blue{color:#149561}
 html[data-theme="light"] .metric-detail-icon{color:#157350}
@@ -303,10 +300,6 @@ html[data-theme="light"] .nat-dot{border:2px solid #f4faf7}
 html[data-theme="light"] .nat-body{scrollbar-color:#9aa79b transparent}
 html[data-theme="light"] .nat-chips{scrollbar-color:#9aa79b transparent}
 html[data-theme="light"] .nat-chips::-webkit-scrollbar-thumb{background:#9aa79b}
-html[data-theme="light"] html{scrollbar-color:#08170f21 transparent}
-html[data-theme="light"] *{scrollbar-color:#08170f1d transparent}
-html[data-theme="light"] *::-webkit-scrollbar-thumb{background:#08170f1d}
-html[data-theme="light"] *::-webkit-scrollbar-thumb:hover{background:#08170f3b}
 html[data-theme="light"] .nat-body{scrollbar-color:#08170f1d transparent}
 html[data-theme="light"] .natasya-drawer{border-left:1px solid #08170f14}
 html[data-theme="light"] .reminder-notice.quote{background:linear-gradient(135deg,#eaeeeb,#eef1ef 70%)}
@@ -442,7 +435,6 @@ html[data-theme="light"] .recharts-tooltip-cursor{fill:#0b1f1408}
 html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{color:var(--text)}
 html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#8a988f}
 html[data-theme="light"] ::selection{background:#10b98133;color:#04140c}
-html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#0b1f1424}
 
 /* Tombol siang/malam */
 .theme-toggle{position:relative;overflow:hidden}
