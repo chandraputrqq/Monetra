@@ -248,3 +248,60 @@ html[data-theme="light"] path.recharts-curve.recharts-tooltip-cursor{stroke:rgba
 .sb-row input{width:140px;min-width:0;text-align:right}
 .sb-row.me{background:color-mix(in srgb,var(--green) 8%,transparent)}
 @media(max-width:560px){.debt-more{padding-left:0}}
+
+/* Anggaran Bulanan versi simpel */
+.bg-summary{display:grid;gap:12px;padding:20px 22px}
+.bg-summary-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bg-summary-top strong{display:block;margin-top:6px;font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.02em}
+.bg-summary small{font-size:13px;color:var(--muted)}
+.bg-pill{padding:4px 12px;border-radius:999px;font-size:13px;font-weight:500;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.bg-pill.warn{background:color-mix(in srgb,#d6a45a 18%,transparent);color:#d6a45a}
+.bg-pill.danger,.bg-pill.over{background:color-mix(in srgb,var(--red,#e07a6e) 18%,transparent);color:var(--red,#e07a6e)}
+.bg-list{padding:6px 22px}
+.bg-row{display:grid;grid-template-columns:auto minmax(0,1fr) 170px;align-items:center;column-gap:14px;row-gap:10px;padding:16px 0}
+.bg-row+.bg-row{border-top:1px solid var(--line)}
+.bg-main{display:grid;gap:2px;min-width:0}
+.bg-main strong{font-size:15px;font-weight:500}
+.bg-main span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-main span.over{color:var(--red,#e07a6e)}
+.bg-input{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);font-size:13px;transition:border-color .2s ease,box-shadow .2s ease}
+.bg-input:focus-within{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 18%,transparent)}
+.bg-input input{flex:1;min-width:0;width:100%;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--text);font:inherit;font-size:14px;text-align:right;padding:0}
+.bg-bar{grid-column:1/-1;height:5px}
+@media(max-width:560px){.bg-row{grid-template-columns:auto minmax(0,1fr)}.bg-input{grid-column:1/-1;order:3}.bg-bar{order:4}.bg-list,.bg-summary{padding-left:16px;padding-right:16px}}
+
+/* ===== Popup: selalu muat di layar, bisa di-scroll, tombol aksi tetap terlihat ===== */
+.modal-backdrop{display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain}
+.modal-backdrop .modal:not(.pie-pop){--mp:23px;padding:var(--mp);max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain;margin:auto}
+.modal-backdrop .modal:not(.pie-pop) .modal-actions{position:sticky;bottom:0;z-index:2;margin:0 calc(var(--mp)*-1) calc(var(--mp)*-1);padding:14px var(--mp) var(--mp);background:inherit;border-top:1px solid var(--line)}
+@media(max-width:650px){.modal-backdrop .modal:not(.pie-pop){max-height:92dvh;margin:0 auto 0}}
+
+/* Label dengan "(optional)": teks dan keterangan satu baris, kolom sejajar */
+.modal label:has(>.optional){display:block}
+.modal label:has(>.optional)>:is(input,select,textarea){display:block;margin-top:7px}
+.modal label:has(>.optional)>.optional{margin-left:4px}
+.modal .form-row{align-items:start}
+
+/* Split bill */
+.modal .sb-check{display:flex!important;align-items:center;gap:10px;font-size:13px;line-height:1.4}
+.modal .sb-check input{width:16px!important;height:16px;min-width:0;flex:none;padding:0;accent-color:var(--green)}
+
+/* Ikon lencana (garis, bukan emoji) */
+.chl-badge-ic{filter:none!important;color:var(--muted)}
+.chl-badges>div.earned .chl-badge-ic{color:#e6bd7c}
+.chl-opt svg{flex:none}
+
+/* ===== Scrollbar: satu gaya bersih untuk semua (tipis, tanpa panah, tanpa trek) ===== */
+:root{--sb-thumb:rgba(255,255,255,.18);--sb-thumb-hover:rgba(255,255,255,.34)}
+html[data-theme="light"]{--sb-thumb:rgba(8,23,15,.22);--sb-thumb-hover:rgba(8,23,15,.4)}
+*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}
+html{scrollbar-gutter:stable}
+@supports not (scrollbar-color:auto){
+  *::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+  *::-webkit-scrollbar-track{background:transparent;border:0}
+  *::-webkit-scrollbar-thumb{background:var(--sb-thumb);border:3px solid transparent;background-clip:content-box;border-radius:999px}
+  *::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-hover);background-clip:content-box}
+  *::-webkit-scrollbar-button,*::-webkit-scrollbar-corner{display:none;width:0;height:0}
+}
+/* Saat popup terbuka, halaman di belakang tidak punya scrollbar sendiri (tidak ada bar ganda) */
+html:has(.modal-backdrop){overflow:hidden}
