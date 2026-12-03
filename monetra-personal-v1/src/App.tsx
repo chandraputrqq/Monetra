@@ -260,7 +260,7 @@ export default function App() {
   }
   const saveChallenge = (c: Challenge) => {
     setStore((s:any)=>({ ...s, challenges:[c, ...(s.challenges || [])] }))
-    notify(Lx('Tantangan dimulai! Semangat 💪','Challenge started! Good luck 💪'))
+    notify(Lx('Tantangan dimulai! Semangat','Challenge started! Good luck'))
   }
   const deleteChallenge = (id: string) => setStore((s:any)=>({ ...s, challenges:(s.challenges || []).filter((x:Challenge)=>x.id!==id) }))
   const monthTx = useMemo(()=>transactions.filter(t=>monthKey(t.date)===month),[transactions,month])
@@ -581,8 +581,8 @@ function RecapCard({recap,active,onNavigate}:{recap:Recap,active:{c:Challenge,r:
     : recap.deltaPct===null
       ? Lx(`Pengeluaranmu ${money(recap.expenses)}. Belum ada data bulan sebelumnya untuk dibandingkan.`,`You spent ${money(recap.expenses)}. There is no earlier month to compare with yet.`)
       : recap.diff>=0
-        ? Lx(`🎉 Kamu lebih hemat ${money(recap.diff)} (${pctAbs.toFixed(0)}%) dibanding ${vs}.`,`🎉 You are ${money(recap.diff)} (${pctAbs.toFixed(0)}%) under ${vs}.`)
-        : Lx(`⚠️ Pengeluaran naik ${money(-recap.diff)} (${pctAbs.toFixed(0)}%) dibanding ${vs}.`,`⚠️ Spending is up ${money(-recap.diff)} (${pctAbs.toFixed(0)}%) vs ${vs}.`)
+        ? Lx(`Kamu lebih hemat ${money(recap.diff)} (${pctAbs.toFixed(0)}%) dibanding ${vs}.`,`You are ${money(recap.diff)} (${pctAbs.toFixed(0)}%) under ${vs}.`)
+        : Lx(`Pengeluaran naik ${money(-recap.diff)} (${pctAbs.toFixed(0)}%) dibanding ${vs}.`,`Spending is up ${money(-recap.diff)} (${pctAbs.toFixed(0)}%) vs ${vs}.`)
   const dayLabel = (iso:string)=>new Date(`${iso}T12:00:00`).toLocaleDateString(getLang()==='id'?'id-ID':'en-US',{day:'numeric',month:'short'})
   const lead = [...active].sort((a,b)=>b.r.streak-a.r.streak)[0]
   return <section className="panel recap-panel page-enter">
@@ -622,9 +622,15 @@ function BudgetPage({budgets,transactions,onSave,month,setMonth}:any) {
     setDraft(s=>({...s,[category]:next}))
     onSave(category,next===''?0:Number(next))
   }
-  return <div className="page-stack"><PageHeading eyebrow={tr("PLAN WITH INTENTION")} title={tr("Monthly budget")} description={tr("Give every category a thoughtful limit, then keep an eye on the pace.")} action={<MonthControl month={month} setMonth={setMonth}/>}/>
-    <div className="budget-overview page-enter"><div><span className="panel-kicker"><Wallet size={14}/>{tr("TOTAL ALLOCATION")}</span><strong>{money(total)}</strong><small>{Lx(`Dari ${budgets.length} kategori anggaran`,`Across ${budgets.length} budget categories`)}</small></div><div><span className="panel-kicker"><ArrowUpRight size={14}/>{tr("SPENT SO FAR")}</span><strong>{money(spent)}</strong><small>{total?Lx(`${(spent/total*100).toFixed(1)}% dari anggaran`,`${(spent/total*100).toFixed(1)}% of allocated budget`): tr("No budget limits yet")}</small></div><div><span className="panel-kicker"><PiggyBank size={14}/>{tr("REMAINING")}</span><strong>{money(total-spent)}</strong><small>{total?tr("Allocation minus recorded expenses"):tr("Set limits to calculate")}</small></div></div>
-    <div className="budget-list">{categories.map((c,i)=>{const limit=budgets.find((b:Budget)=>b.category===c)?.limit||0,actual=expenseBy(c),pct=limit?actual/limit*100:0,[label,cls]=status(pct);return <section className="panel budget-category page-enter" key={c}><div className="budget-category-head"><div className="budget-cat-icon">{(()=>{const CI=CAT_ICON[c]||Shapes;return <CI size={18}/>})()}</div><div className="budget-category-name"><strong>{catLabel(c)}</strong><span>{limit?label:tr("No limit set")}</span></div><div className="budget-category-values"><strong>{money(actual)}</strong><span>{limit?Lx(`dari ${money(limit)}`,`of ${money(limit)}`):Lx('terpakai','spent')}</span></div></div><div className="progress-track budget-progress"><span className={cls} style={{width:`${limit?Math.min(pct,100):0}%`}}/></div><div className="budget-category-bottom"><span>{limit?Lx(`${pct.toFixed(0)}% terpakai · sisa ${money(Math.max(0,limit-actual))}`,`${pct.toFixed(0)}% utilized · ${money(Math.max(0,limit-actual))} remaining`): tr("Set a monthly spending limit")}</span><div className="budget-edit"><label htmlFor={`budget-${i}`}>{tr("Monthly limit")}</label><div className="inline-money"><span>Rp</span><input id={`budget-${i}`} type="text" inputMode="numeric" maxLength={13} placeholder="0" value={formatDigits(draft[c]??(limit?String(limit):''))} onChange={e=>updateLimit(c,e.target.value)} aria-label={`${c} monthly spending limit, auto-saved up to one billion rupiah`}/><span className="autosave-indicator">{tr("Auto-saved")}</span></div></div></div></section>})}</div>
+  return <div className="page-stack"><PageHeading eyebrow={tr("PLAN WITH INTENTION")} title={tr("Monthly budget")} description={Lx('Isi batas tiap kategori, sisanya dipantau otomatis.','Set a limit per category; tracking is automatic.')} action={<MonthControl month={month} setMonth={setMonth}/>}/>
+    <section className="panel bg-summary page-enter">
+      <div className="bg-summary-top"><div><span className="panel-kicker">{total?Lx('SISA ANGGARAN','BUDGET LEFT'):Lx('ANGGARAN','BUDGET')}</span><strong>{total?money(Math.max(0,total-spent)):'Rp 0'}</strong></div>{total>0&&<span className={`bg-pill ${spent>total?'over':spent/total>=.9?'danger':spent/total>=.7?'warn':'good'}`}>{spent>total?Lx('Melebihi batas','Over budget'):`${Math.round(spent/total*100)}%`}</span>}</div>
+      <div className="progress-track budget-progress"><span className={spent>total?'over':spent/(total||1)>=.9?'danger':spent/(total||1)>=.7?'warn':'good'} style={{width:`${total?Math.min(spent/total*100,100):0}%`}}/></div>
+      <small>{total?Lx(`${money(spent)} terpakai dari ${money(total)}${spent>total?` · lewat ${money(spent-total)}`:''}`,`${money(spent)} spent of ${money(total)}${spent>total?` · over by ${money(spent-total)}`:''}`):Lx('Isi batas di kategori mana pun untuk mulai memantau.','Set a limit on any category to start tracking.')}</small>
+    </section>
+    <section className="panel bg-list page-enter">{categories.map((c,i)=>{const limit=budgets.find((b:Budget)=>b.category===c)?.limit||0,actual=expenseBy(c),pct=limit?actual/limit*100:0,cls=pct>=100?'over':pct>=90?'danger':pct>=70?'warn':'good'
+      const caption=limit?(actual>limit?Lx(`${money(actual)} dari ${money(limit)} · lewat ${money(actual-limit)}`,`${money(actual)} of ${money(limit)} · over by ${money(actual-limit)}`):Lx(`${money(actual)} dari ${money(limit)} · sisa ${money(limit-actual)}`,`${money(actual)} of ${money(limit)} · ${money(limit-actual)} left`)):Lx(`${money(actual)} terpakai · belum ada batas`,`${money(actual)} spent · no limit yet`)
+      return <div className="bg-row" key={c}><div className="budget-cat-icon">{(()=>{const CI=CAT_ICON[c]||Shapes;return <CI size={18}/>})()}</div><div className="bg-main"><strong>{catLabel(c)}</strong><span className={limit&&pct>=100?'over':''}>{caption}</span></div><label className="bg-input"><span>Rp</span><input id={`budget-${i}`} type="text" inputMode="numeric" maxLength={13} placeholder={Lx('Batas','Limit')} value={formatDigits(draft[c]??(limit?String(limit):''))} onChange={e=>updateLimit(c,e.target.value)} aria-label={`${catLabel(c)} ${Lx('batas bulanan (tersimpan otomatis)','monthly limit (auto-saved)')}`}/></label><div className="progress-track budget-progress bg-bar"><span className={cls} style={{width:`${limit?Math.min(pct,100):0}%`}}/></div></div>})}</section>
   </div>
 }
 function AnalyticsPage({categoryData,monthlyData,month,setMonth,transactions}:any) {
