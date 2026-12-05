@@ -325,3 +325,47 @@ html:has(.modal-backdrop){overflow:hidden}
 @keyframes brand-rail-in{0%{transform:scale(1)}30%{transform:scale(.8) rotate(-14deg)}65%{transform:scale(1.12) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes brand-rail-out{0%{transform:scale(1)}30%{transform:scale(.84) rotate(14deg)}65%{transform:scale(1.1) rotate(-5deg)}100%{transform:scale(1) rotate(0)}}
 @media(prefers-reduced-motion:reduce){.app-shell .brand-toggle .brand-mark{animation:none!important}}
+
+/* ===== Popup dengan header/isi/tombol terpisah: isi yang scroll, header dan tombol selalu terlihat ===== */
+.modal-backdrop .modal:not(.pie-pop):has(>.modal-body){padding:0;gap:0;display:flex;flex-direction:column;overflow:hidden}
+.modal:has(>.modal-body)>.modal-head{flex:none;padding:var(--mp,20px) var(--mp,20px) 10px}
+.modal:has(>.modal-body)>.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:4px var(--mp,20px) 16px}
+.modal-backdrop .modal:not(.pie-pop):has(>.modal-body)>.modal-actions{position:static;flex:none;margin:0;padding:12px var(--mp,20px) var(--mp,20px);border-top:1px solid var(--line);background:transparent}
+
+/* ===== Popup ringkasan dashboard: ukuran sama untuk semua metrik ===== */
+.modal-backdrop .modal.metric-detail-modal:not(.pie-pop){width:360px;max-width:calc(100vw - 32px);flex:none;box-sizing:border-box;overflow:hidden;padding:22px 24px 24px;gap:12px}
+.md-note{margin:10px 0 0;min-height:3em;font-size:13px;line-height:1.5;color:var(--muted)}
+.md-note.good{color:var(--green)}
+.md-note.warn{color:#d6a45a}
+
+/* ===== Pencapaian: satu gaya kartu untuk semua ===== */
+.pf-achievements{display:grid;gap:20px}
+.ach-group{display:grid;gap:10px}
+.ach-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ach-group-head b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.ach-group-head span{font-size:12px;color:var(--muted)}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.ach-tile{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);min-width:0}
+.ach-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.ach-tile strong{font-size:14px;font-weight:500;color:var(--text);margin-top:4px}
+.ach-tile small{font-size:12px;line-height:1.45;color:var(--muted)}
+.ach-foot{display:flex;align-items:center;gap:10px;margin-top:6px}
+.ach-bar{flex:1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden}
+.ach-bar i{display:block;height:100%;background:var(--green);border-radius:inherit;transition:width .5s ease}
+.ach-foot em{font-style:normal;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ach-tile.earned{border-color:color-mix(in srgb,var(--green) 40%,transparent);background:color-mix(in srgb,var(--green) 8%,var(--panel2))}
+.ach-tile.earned .ach-ic{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.ach-tile.earned .ach-foot em{color:var(--green);font-weight:500}
+.pf-more>summary+*{margin-top:16px}
+.pf-more>section+section{margin-top:16px}
+
+/* ===== Natasya: saran cepat rapi (ikon dan teks sejajar, tinggi seragam) ===== */
+.natasya-drawer .nat-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(54px,auto);gap:8px}
+.natasya-drawer .nat-quick button{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;text-align:left;font-size:13px;line-height:1.35;border-radius:14px}
+.natasya-drawer .nat-quick .nq-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:inherit;line-height:1;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.natasya-drawer .nat-quick .nq-tx{flex:1;min-width:0;font-size:inherit;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.natasya-drawer .nat-quick .nq-more{grid-column:1/-1;justify-content:center;min-height:42px;border-style:dashed;color:var(--muted);font-size:13px}
+.natasya-drawer .nat-quick .nq-more:hover{color:var(--green)}
+.natasya-drawer .nat-chips button{display:inline-flex;align-items:center;gap:7px}
+.natasya-drawer .nat-chips .nc-ic{display:grid;place-items:center;color:var(--green);font-size:inherit}
+@media(max-width:650px){.natasya-drawer .nat-quick{grid-template-columns:1fr}}
