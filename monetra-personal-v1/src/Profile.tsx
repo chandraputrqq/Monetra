@@ -262,24 +262,38 @@ export function ProfilePage({ analysis: a, prefs, onChange, txCount, goals, chal
       <div className="pf-row"><span className="pf-label">{L('Warna aksen', 'Accent colour')}</span><div className="pf-swatches">{ACCENTS.map(c => <button key={c} type="button" className={prefs.accent === c ? 'on' : ''} style={{ background: c }} onClick={() => set({ accent: c })} aria-label={c} aria-pressed={prefs.accent === c} />)}</div></div>
     </section>
 
-    <details className="dash-more pf-more"><summary>{L('Lihat analisis data dan ganti hewan', 'Show data analysis and change animal')}</summary>
+    <section className="panel pf-look page-enter">
+      <div className="panel-heading"><div><span className="panel-kicker">{L('TAMPILAN', 'APPEARANCE')}</span><h2>{L('Atur hewanmu', 'Set up your animal')}</h2></div></div>
+      <div className="pf-look-body">
+        <div className="pf-look-prev">
+          <AnimalAvatar animal={animal} accent={prefs.accent} frame={prefs.frame} size={100} />
+          <b>{pick(animal.name)}</b>
+          <span className="t">{pick(animal.title)}</span>
+          <span className="pill">{prefs.mode === 'auto' ? L('Otomatis', 'Auto') : L('Dipilih sendiri', 'Your pick')}</span>
+        </div>
+        <div className="pf-look-ctl">
+          <div>
+            <span className="pf-look-lbl">{L('Bingkai', 'Frame')}</span>
+            <div className="pf-look-frames" role="radiogroup" aria-label={L('Bingkai', 'Frame')}>{(['ring', 'glow', 'none'] as const).map(f => <button key={f} type="button" role="radio" aria-checked={prefs.frame === f} className={`pf-fb${prefs.frame === f ? ' on' : ''}`} onClick={() => set({ frame: f })}><AnimalAvatar animal={animal} accent={prefs.accent} frame={f} size={34} />{f === 'ring' ? L('Cincin', 'Ring') : f === 'glow' ? L('Bercahaya', 'Glow') : L('Polos', 'Plain')}</button>)}</div>
+          </div>
+          <div>
+            <span className="pf-look-lbl">{L('Hewan', 'Animal')}</span>
+            <div className="pf-look-seg" role="radiogroup" aria-label={L('Cara memilih hewan', 'How to choose')}>
+              <button type="button" role="radio" aria-checked={prefs.mode === 'auto'} className={prefs.mode === 'auto' ? 'on' : ''} onClick={() => set({ mode: 'auto' })}><Sparkles size={14} />{L('Otomatis', 'Auto')}</button>
+              <button type="button" role="radio" aria-checked={prefs.mode === 'manual'} className={prefs.mode === 'manual' ? 'on' : ''} onClick={() => set({ mode: 'manual', animal: animal.key })}><Check size={14} />{L('Pilih sendiri', 'Pick myself')}</button>
+            </div>
+            {prefs.mode === 'manual' && <div className="pf-look-pets">{ANIMALS.map(an => <button type="button" key={an.key} aria-pressed={an.key === animal.key} title={an.key === a.key ? L('Hewan aslimu dari datamu', 'Your true animal from your data') : undefined} className={`pf-pb${an.key === animal.key ? ' on' : ''}${an.key === a.key ? ' mine' : ''}`} onClick={() => set({ mode: 'manual', animal: an.key })}><span aria-hidden="true">{an.emoji}</span><em>{pick(an.name)}</em></button>)}</div>}
+            <p className="pf-look-hint">{prefs.mode === 'auto' ? L('Dipilih otomatis dari kebiasaan uangmu dan ikut berubah saat datamu bertambah.', 'Chosen automatically from your money habits and changes as your data grows.') : `${L('Cara mendapatkan: ', 'How to earn: ')}${pick(animal.how)}. ${L('Titik hijau menandai hewan aslimu dari data.', 'The green dot marks your true animal from your data.')}`}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details className="dash-more pf-more"><summary>{L('Lihat analisis data', 'Show data analysis')}</summary>
     <section className="panel pf-match page-enter">
         <div className="panel-heading"><div><span className="panel-kicker">{L('KECOCOKAN DATA', 'DATA MATCH')}</span><h2>{L('Kemiripanmu dengan tiap hewan', 'Your similarity to each animal')}</h2></div><TrendingUp size={17} className="muted-icon" /></div>
         {txCount < 5 ? <p className="muted-note">{L('Catat minimal 5 transaksi untuk membuka analisis hewan.', 'Log at least 5 transactions to unlock the animal analysis.')}</p> : <div className="pf-bars">{a.scores.slice(0, 5).map(s => { const an = animalOf(s.key); return <div key={s.key}><span>{an.emoji} {pick(an.name)}</span><div className="progress-track"><span style={{ width: `${s.score}%` }} /></div><strong>{s.score}%</strong></div> })}</div>}
         <div className="pf-metrics">{metrics.map(m => <div key={m.label}><small>{m.label}</small><strong>{m.value}</strong></div>)}</div>
-    </section>
-    <section className="panel pf-switch page-enter">
-      <div className="panel-heading"><div><span className="panel-kicker">{L('TAMPILAN', 'APPEARANCE')}</span><h2>{L('Ganti hewan dan bingkai', 'Change animal and frame')}</h2></div></div>
-      <div className="pf-row"><span className="pf-label">{L('Bingkai', 'Frame')}</span><div className="lang-switch">{(['ring', 'glow', 'none'] as const).map(f => <button key={f} type="button" className={`secondary-button ${prefs.frame === f ? 'selected' : ''}`} aria-pressed={prefs.frame === f} onClick={() => set({ frame: f })}>{f === 'ring' ? L('Cincin', 'Ring') : f === 'glow' ? L('Bercahaya', 'Glow') : L('Polos', 'Plain')}</button>)}</div></div>
-      <div className="pf-row"><span className="pf-label">{L('Pilih hewan', 'Choose animal')}</span><div className="lang-switch">
-        <button type="button" className={`secondary-button ${prefs.mode === 'auto' ? 'selected' : ''}`} aria-pressed={prefs.mode === 'auto'} onClick={() => set({ mode: 'auto' })}><Sparkles size={14} /> {L('Otomatis dari datamu', 'Auto from my data')}</button>
-        <button type="button" className={`secondary-button ${prefs.mode === 'manual' ? 'selected' : ''}`} aria-pressed={prefs.mode === 'manual'} onClick={() => set({ mode: 'manual', animal: animal.key })}>{L('Pilih sendiri', 'Pick myself')}</button>
-      </div></div>
-    </section>
-    <section className="panel pf-catalog page-enter">
-      <div className="panel-heading"><div><span className="panel-kicker">{L('KATALOG HEWAN', 'ANIMAL CATALOGUE')}</span><h2>{L('9 hewan keuangan', '9 money animals')}</h2></div></div>
-      <div className="pf-cards">{ANIMALS.map(an => { const active = an.key === animal.key, mine = an.key === a.key; return <button type="button" key={an.key} className={`pf-card ${active ? 'active' : ''}`} onClick={() => set({ mode: 'manual', animal: an.key })} aria-pressed={active}>
-        <span className="pf-card-emoji">{an.emoji}</span><strong>{pick(an.name)}</strong><em>{pick(an.title)}</em><small>{L('Cara mendapatkan: ', 'How to earn: ')}{pick(an.how)}</small>{mine && <i className="pf-badge">{L('Hewan aslimu', 'Your true animal')}</i>}</button> })}</div>
     </section>
     </details>
   </div>
