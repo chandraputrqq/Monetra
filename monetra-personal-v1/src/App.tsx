@@ -763,6 +763,7 @@ function DebtsPage({debts,onSave,onSaveMany,onDelete}:{debts:Debt[];onSave:(d:De
   const fmt=(iso:string)=>new Date(`${iso}T12:00:00`).toLocaleDateString(getLang()==='id'?'id-ID':'en-US',{day:'numeric',month:'short',year:'numeric'})
   const [statusFilter,setStatusFilter]=useState('open')
   const [sbOpen,setSbOpen]=useState(false),[sbTitle,setSbTitle]=useState(''),[sbTotal,setSbTotal]=useState(''),[sbName,setSbName]=useState(''),[sbPeople,setSbPeople]=useState<{id:string;name:string}[]>([]),[sbMe,setSbMe]=useState(true),[sbMode,setSbMode]=useState<'equal'|'custom'>('equal'),[sbCustom,setSbCustom]=useState<Record<string,string>>({}),[sbError,setSbError]=useState('')
+  const sbListRef=useRef<HTMLDivElement>(null)
   const [form,setForm]=useState(false),[edit,setEdit]=useState<Debt|null>(null)
   const [person,setPerson]=useState(''),[direction,setDirection]=useState<'lent'|'borrowed'>('lent'),[amount,setAmount]=useState(''),[date,setDate]=useState(today),[due,setDue]=useState(''),[notes,setNotes]=useState(''),[formError,setFormError]=useState('')
   const [payDebt,setPayDebt]=useState<Debt|null>(null),[payAmount,setPayAmount]=useState(''),[payDate,setPayDate]=useState(today),[payNotes,setPayNotes]=useState(''),[payError,setPayError]=useState('')
@@ -778,11 +779,29 @@ function DebtsPage({debts,onSave,onSaveMany,onDelete}:{debts:Debt[];onSave:(d:De
   const openSplit=()=>{setSbTitle('');setSbTotal('');setSbName('');setSbPeople([]);setSbMe(true);setSbMode('equal');setSbCustom({});setSbError('');setSbOpen(true)}
   const addPerson=()=>{const n=sbName.trim();if(!n)return;if(sbPeople.length>=12){setSbError(Lx('Maksimal 12 teman.','Up to 12 friends.'));return}setSbPeople([...sbPeople,{id:uid(),name:n}]);setSbName('');setSbError('')}
   const sbTotalN=Number(limitedDigits(sbTotal)||0)
-  const sbCount=sbPeople.length+(sbMe?1:0)
-  const sbBase=sbCount>0?Math.floor(sbTotalN/sbCount):0,sbRem=sbCount>0?sbTotalN-sbBase*sbCount:0
-  const sbShares=sbPeople.map((p,i)=>({...p,amount:sbMode==='equal'?sbBase+(!sbMe&&i<sbRem?1:0):Number(limitedDigits(sbCustom[p.id]||'')||0)}))
+  const sbN=sbPeople.length,sbAll=sbN+(sbMe?1:0)
+  let sbAmounts:number[]=[],sbMyShare=0,sbStep=1
+  if(sbMode==='custom'){sbAmounts=sbPeople.map(p=>Number(limitedDigits(sbCustom[p.id]||'')||0));sbMyShare=sbMe?sbTotalN-sbAmounts.reduce((a:number,b:number)=>a+b,0):0}
+  else if(sbAll>0){
+    // Pembulatan otomatis: langkah menyesuaikan besar bagian per orang (Rp 1.000 / 500 / 100)
+    const exact=sbTotalN/sbAll
+    sbStep=exact>=50000?1000:exact>=5000?500:100
+    if(sbMe){
+      // teman dibulatkan ke atas, bagianku = sisanya
+      let f=Math.ceil(exact/sbStep)*sbStep
+      if(f*sbN>sbTotalN)f=Math.floor(exact/sbStep)*sbStep
+      sbAmounts=sbPeople.map(()=>f);sbMyShare=sbTotalN-f*sbN
+    }else{
+      // tanpa aku: jumlah teman harus pas dengan tagihan, selisih dibagi per langkah
+      const base=Math.floor(sbTotalN/sbN/sbStep)*sbStep;let left=sbTotalN-base*sbN
+      sbAmounts=sbPeople.map(()=>{const add=Math.min(sbStep,left);left-=add;return base+add})
+    }
+  }
+  const sbRounded=sbMode==='equal'&&sbAll>0&&sbTotalN>0&&sbTotalN%sbAll!==0
+  const sbShares=sbPeople.map((p,i)=>({...p,amount:sbAmounts[i]??0}))
   const sbFriendsSum=sbShares.reduce((a:number,x)=>a+x.amount,0)
-  const sbMyShare=sbMe?(sbMode==='equal'?sbBase+sbRem:sbTotalN-sbFriendsSum):0
+  const sbDivided=sbFriendsSum+(sbMe?sbMyShare:0)
+  useEffect(()=>{if(sbOpen&&sbPeople.length)sbListRef.current?.scrollIntoView({block:'nearest',behavior:'smooth'})},[sbPeople.length,sbOpen])
   const submitSplit=(e:FormEvent)=>{e.preventDefault()
     if(!sbTotalN){setSbError(Lx('Isi total tagihan dulu.','Enter the bill total first.'));return}
     if(!sbPeople.length){setSbError(Lx('Tambahkan minimal satu teman.','Add at least one friend.'));return}
@@ -814,21 +833,28 @@ function DebtsPage({debts,onSave,onSaveMany,onDelete}:{debts:Debt[];onSave:(d:De
       {openId===d.id&&<div className="debt-more"><div className="debt-more-actions"><button className="secondary-button" onClick={()=>begin(d)}><Pencil size={14}/> {tr("Edit")}</button><button className="secondary-button danger" onClick={()=>onDelete(d.id)}><Trash2 size={14}/> {tr("Delete")}</button></div>
         <div className="goal-detail-history">{d.payments.length?d.payments.slice().sort((a:DebtPayment,b:DebtPayment)=>b.date.localeCompare(a.date)).map((p:DebtPayment)=><div className="goal-history-row" key={p.id}><div className="goal-history-icon deposit"><Check size={14}/></div><div className="goal-history-main"><strong>{d.direction==='lent'?tr("Payment received"):tr("Payment made")}</strong><span>{fmt(p.date)}{p.notes?` · ${p.notes}`:''}</span></div><strong className="positive">{money(p.amount)}</strong><button className="row-action danger" onClick={()=>removePayment(d,p.id)} aria-label={tr("Remove payment")}><X size={13}/></button></div>):<div className="goal-history-empty"><span>{tr("No payments recorded yet.")}</span></div>}</div></div>}
     </div>})}</div>:<div className="goal-history-empty"><Users size={20}/><strong>{debts.length?(statusFilter==='open'?Lx('Semua utang sudah lunas','Everything is settled'):Lx('Belum ada yang lunas','Nothing settled yet')):tr("No debts recorded yet")}</strong><span>{debts.length?'':tr("Add a friend who owes you money, or something you owe, to start tracking.")}</span></div>}</section>
-    {sbOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSbOpen(false)}}><form className="modal enhanced-goal-modal sb-modal" onSubmit={submitSplit}><div className="modal-head"><div><span className="panel-kicker">{Lx('PATUNGAN','SPLIT THE BILL')}</span><h2>Split bill</h2></div><button type="button" className="icon-button" onClick={()=>setSbOpen(false)} aria-label={tr("Close")}><X size={18}/></button></div><div className="modal-body">
-      <p className="sb-note">{Lx('Kamu yang membayar tagihan. Bagian tiap teman dicatat sebagai utang mereka padamu.','You paid the bill. Each friend’s share is recorded as a debt to you.')}</p>
-      <div className="form-row"><label>{Lx('Nama tagihan','Bill name')} <span className="optional">{tr("(optional)")}</span><input maxLength={40} value={sbTitle} onChange={e=>setSbTitle(e.target.value)} placeholder={Lx('mis. Makan malam','e.g. Dinner')}/></label><label>{Lx('Total tagihan (Rp)','Bill total (Rp)')}<input autoFocus required type="text" inputMode="numeric" maxLength={13} value={formatDigits(sbTotal)} onChange={e=>{setSbTotal(limitedDigits(e.target.value));setSbError('')}} placeholder="300.000"/></label></div>
-      <div className="sb-block"><span className="sb-lbl">{Lx('Teman yang ikut','Friends joining')}</span>
-        <div className="sb-add"><input maxLength={40} value={sbName} onChange={e=>setSbName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addPerson()}}} placeholder={Lx('Nama teman, lalu Enter','Friend’s name, then Enter')}/><button type="button" className="secondary-button" onClick={addPerson}><Plus size={14}/> {Lx('Tambah','Add')}</button></div>
-        {sbPeople.length>0&&<div className="sb-tags">{sbPeople.map(p=><span key={p.id} className="sb-tag">{p.name}<button type="button" aria-label={`${Lx('Hapus','Remove')} ${p.name}`} onClick={()=>setSbPeople(sbPeople.filter(x=>x.id!==p.id))}><X size={12}/></button></span>)}</div>}
+    {sbOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSbOpen(false)}}><form className="modal enhanced-goal-modal sb-modal" onSubmit={submitSplit}>
+      <div className="modal-head"><div><span className="panel-kicker">{Lx('PATUNGAN','SPLIT THE BILL')}</span><h2>Split bill</h2></div><button type="button" className="icon-button" onClick={()=>setSbOpen(false)} aria-label={tr("Close")}><X size={18}/></button></div>
+      <div className="modal-body">
+        <p className="sb-note">{Lx('Kamu yang bayar. Bagian tiap teman dicatat sebagai utang padamu.','You paid. Each friend’s share is recorded as a debt to you.')}</p>
+        <div className="form-row"><label>{Lx('Nama tagihan','Bill name')} <span className="optional">{tr("(optional)")}</span><input maxLength={40} value={sbTitle} onChange={e=>setSbTitle(e.target.value)} placeholder={Lx('mis. Makan malam','e.g. Dinner')}/></label><label>{Lx('Total tagihan (Rp)','Bill total (Rp)')}<input autoFocus required type="text" inputMode="numeric" maxLength={13} value={formatDigits(sbTotal)} onChange={e=>{setSbTotal(limitedDigits(e.target.value));setSbError('')}} placeholder="300.000"/></label></div>
+        <div className="sb-block"><span className="sb-lbl">{Lx('Teman yang ikut','Friends joining')}</span>
+          <div className="sb-add"><input maxLength={40} value={sbName} onChange={e=>setSbName(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addPerson()}}} placeholder={Lx('Nama teman, lalu Enter','Friend’s name, then Enter')}/><button type="button" className="secondary-button" onClick={addPerson}><Plus size={14}/> {Lx('Tambah','Add')}</button></div>
+          {sbPeople.length>0&&<div className="sb-tags">{sbPeople.map(p=><span key={p.id} className="sb-tag">{p.name}<button type="button" aria-label={`${Lx('Hapus','Remove')} ${p.name}`} onClick={()=>setSbPeople(sbPeople.filter(x=>x.id!==p.id))}><X size={12}/></button></span>)}</div>}
+        </div>
+        <div className="sb-opts">
+          <label className="sb-check"><input type="checkbox" checked={sbMe} onChange={e=>setSbMe(e.target.checked)}/> {Lx('Aku ikut patungan','I’m splitting too')}</label>
+          <div className="sb-seg"><button type="button" className={sbMode==='equal'?'on':''} onClick={()=>{setSbMode('equal');setSbError('')}}>{Lx('Bagi rata','Equal')}</button><button type="button" className={sbMode==='custom'?'on':''} onClick={()=>{setSbMode('custom');setSbError('')}}>{Lx('Atur sendiri','Custom')}</button></div>
+        </div>
+        {sbPeople.length>0&&sbTotalN>0&&<div className="sb-list" ref={sbListRef}>
+          {sbShares.map(x=><div className="sb-row" key={x.id}><span className="sb-name">{x.name}</span>{sbMode==='custom'?<input aria-label={`${Lx('Bagian','Share of')} ${x.name}`} inputMode="numeric" maxLength={13} value={formatDigits(sbCustom[x.id]||'')} onChange={e=>{setSbCustom({...sbCustom,[x.id]:limitedDigits(e.target.value)});setSbError('')}} placeholder="0"/>:<strong className="sb-amt">{money(x.amount)}</strong>}</div>)}
+          {sbMe&&<div className="sb-row me"><span className="sb-name">{Lx('Bagianku','My share')}</span><strong className={`sb-amt${sbMyShare<0?' negative':''}`}>{money(Math.max(0,sbMyShare))}</strong></div>}
+          <div className={`sb-row total${sbDivided===sbTotalN?' ok':' off'}`}><span className="sb-name">{Lx('Total','Total')}</span><strong className="sb-amt">{money(sbDivided)}{sbDivided===sbTotalN?<Check size={13}/>:<em>{Lx(`selisih ${money(Math.abs(sbTotalN-sbDivided))}`,`off by ${money(Math.abs(sbTotalN-sbDivided))}`)}</em>}</strong></div>
+        </div>}
+        {sbPeople.length>0&&sbRounded&&<p className="sb-hint">{sbMe?Lx(`Dibulatkan otomatis ke Rp ${sbStep.toLocaleString('id-ID')}. Selisihnya masuk ke bagianku.`,`Rounded automatically to Rp ${sbStep.toLocaleString('id-ID')}. The difference goes to my share.`):Lx(`Dibulatkan otomatis ke Rp ${sbStep.toLocaleString('id-ID')}. Total tetap pas.`,`Rounded automatically to Rp ${sbStep.toLocaleString('id-ID')}. The total stays exact.`)}</p>}
+        {sbError&&<p className="form-error"><AlertTriangle size={14}/>{sbError}</p>}
       </div>
-      <label className="sb-check"><input type="checkbox" checked={sbMe} onChange={e=>setSbMe(e.target.checked)}/> {Lx('Aku juga ikut makan/pakai (bagianku ikut dihitung)','I took part too (count my share)')}</label>
-      <div className="chl-seg sb-mode"><button type="button" className={`chl-opt${sbMode==='equal'?' active':''}`} onClick={()=>{setSbMode('equal');setSbError('')}}>{Lx('Bagi rata','Split equally')}</button><button type="button" className={`chl-opt${sbMode==='custom'?' active':''}`} onClick={()=>{setSbMode('custom');setSbError('')}}>{Lx('Atur sendiri','Custom amounts')}</button></div>
-      {sbPeople.length>0&&sbTotalN>0&&<div className="sb-list">
-        {sbShares.map(x=><div className="sb-row" key={x.id}><span>{x.name}</span>{sbMode==='custom'?<input aria-label={`${Lx('Bagian','Share of')} ${x.name}`} inputMode="numeric" maxLength={13} value={formatDigits(sbCustom[x.id]||'')} onChange={e=>{setSbCustom({...sbCustom,[x.id]:limitedDigits(e.target.value)});setSbError('')}} placeholder="0"/>:<strong>{money(x.amount)}</strong>}</div>)}
-        {sbMe&&<div className="sb-row me"><span>{Lx('Bagianku','My share')}</span><strong className={sbMyShare<0?'negative':''}>{money(Math.max(0,sbMyShare))}</strong></div>}
-      </div>}
-      {sbError&&<p className="form-error"><AlertTriangle size={14}/>{sbError}</p>}
-      </div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSbOpen(false)}>{tr("Cancel")}</button><button type="submit" className="primary-button">{Lx('Catat utang teman','Record friends’ debts')} <Check size={15}/></button></div></form></div>}
+      <div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSbOpen(false)}>{tr("Cancel")}</button><button type="submit" className="primary-button">{Lx('Catat utang teman','Record friends’ debts')} <Check size={15}/></button></div></form></div>}
     {form&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setForm(false)}}><form className="modal enhanced-goal-modal" onSubmit={submit}><div className="modal-head"><div><span className="panel-kicker">{tr("KEEP IT CLEAR")}</span><h2>{edit?tr("Edit debt"):tr("New debt")}</h2></div><button type="button" className="icon-button" onClick={()=>setForm(false)} aria-label={tr("Close")}><X size={18}/></button></div><div className="modal-body">
       <div className="type-switch"><button type="button" className={direction==='lent'?'selected income':''} onClick={()=>setDirection('lent')}><ArrowDownRight size={15}/> {tr("They owe me")}</button><button type="button" className={direction==='borrowed'?'selected expense':''} onClick={()=>setDirection('borrowed')}><ArrowUpRight size={15}/> {tr("I owe them")}</button></div>
       <label>{tr("Friend's name")}<input autoFocus required maxLength={40} value={person} onChange={e=>{setPerson(e.target.value);setFormError('')}} placeholder={tr("e.g. Rani")}/></label>
