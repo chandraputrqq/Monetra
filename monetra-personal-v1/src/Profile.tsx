@@ -1,6 +1,6 @@
 // Profil Hewan Keuangan: kepribadian keuangan dihitung otomatis dari data nyata
 // (transaksi, anggaran, target tabungan, utang), lalu bisa dikustomisasi pengguna.
-import { Check, Sparkles, ShieldAlert, Lightbulb, TrendingUp, Flame, Trophy } from 'lucide-react'
+import { Check, Sparkles, ShieldAlert, Lightbulb, TrendingUp, Flame, Trophy, Sprout, Zap, Dumbbell, Crown, Medal, Gem, Target, Star, PiggyBank, CalendarCheck } from 'lucide-react'
 import { getLang } from './i18n'
 import { challengeBadges } from './features'
 import type { Challenge } from './features'
@@ -165,33 +165,48 @@ export function AnimalAvatar({ animal, accent, frame = 'ring', size = 30 }: { an
 const ACCENTS = ['#9bd6a5', '#c4a46a', '#88a9b8', '#d18b7e', '#b79fd8', '#e0c36a']
 const healthLabel = (h: number): S => h >= 75 ? ['Sangat sehat', 'Very healthy'] : h >= 50 ? ['Cukup sehat', 'Fairly healthy'] : ['Perlu perhatian', 'Needs attention']
 
+const BADGE_ICON: Record<string, typeof Trophy> = { sprout: Sprout, flame: Flame, zap: Zap, dumbbell: Dumbbell, crown: Crown, medal: Medal, trophy: Trophy, gem: Gem, target: Target, star: Star }
 type ChlTx = { id: string; amount: number; type: 'income' | 'expense'; category: string; date: string; recurringId?: string }
 type PageProps = { analysis: Analysis; prefs: ProfilePrefs; onChange: (p: ProfilePrefs) => void; txCount: number; goals: GoalLite[]; challenges: Challenge[]; transactions: ChlTx[]; today: string }
 
-// Pencapaian: lencana tabungan + lencana tantangan hemat (hari tanpa belanja), dikumpulkan di Profil
+// Pencapaian: tabungan + streak hari tanpa belanja + tantangan hemat, semua satu gaya kartu
+type AchItem = { key: string; icon: typeof Trophy; name: string; hint: string; earned: boolean; cur: number; tot: number; label?: string }
+function AchTile({ a }: { a: AchItem }) {
+  const I = a.icon
+  const pct = a.earned ? 100 : a.tot > 0 ? Math.min(100, (a.cur / a.tot) * 100) : 0
+  return <div className={`ach-tile${a.earned ? ' earned' : ''}`}>
+    <span className="ach-ic"><I size={18} /></span>
+    <strong>{a.name}</strong>
+    <small>{a.hint}</small>
+    <div className="ach-foot"><div className="ach-bar"><i style={{ width: `${pct}%` }} /></div><em>{a.earned ? L('Diraih', 'Earned') : (a.label ?? `${a.cur}/${a.tot}`)}</em></div>
+  </div>
+}
 function AchievementsSection({ goals, challenges, transactions, today }: { goals: GoalLite[]; challenges: Challenge[]; transactions: ChlTx[]; today: string }) {
   const pct = (g: GoalLite) => (g.target > 0 ? Math.min(100, Math.max(0, (g.saved / g.target) * 100)) : 0)
   const deposits = goals.flatMap(g => (g.contributions || []).filter(c => c.type === 'deposit'))
-  const saving = [
-    { name: L('Target Pertama', 'First Goal Created'), detail: L('Buat target tabungan pertamamu.', 'Create your first savings target.'), earned: goals.length > 0 },
-    { name: L('Setoran Pertama', 'First Contribution'), detail: L('Catat setoran ke salah satu target.', 'Record a contribution to any goal.'), earned: deposits.length > 0 },
-    { name: L('Rajin Menabung', 'Consistent Saver'), detail: L('Menabung di tiga tanggal berbeda.', 'Contribute on three different dates.'), earned: new Set(deposits.map(c => c.date)).size >= 3 },
-    { name: L('Setengah Jalan', 'Halfway Champion'), detail: L('Capai minimal 50% di satu target.', 'Reach at least 50% on a goal.'), earned: goals.some(g => pct(g) >= 50) },
-    { name: L('Target Tercapai', 'Goal Achieved'), detail: L('Selesaikan satu target tabungan.', 'Complete a savings goal.'), earned: goals.some(g => g.completed || g.saved >= g.target) }
+  const dates = new Set(deposits.map(c => c.date)).size
+  const best = goals.reduce((m, g) => Math.max(m, pct(g)), 0)
+  const done = goals.some(g => g.completed || (g.target > 0 && g.saved >= g.target))
+  const saving: AchItem[] = [
+    { key: 's1', icon: Target, name: L('Target Pertama', 'First Goal'), hint: L('Buat target tabungan pertamamu.', 'Create your first savings goal.'), earned: goals.length > 0, cur: Math.min(goals.length, 1), tot: 1 },
+    { key: 's2', icon: PiggyBank, name: L('Setoran Pertama', 'First Deposit'), hint: L('Catat setoran ke salah satu target.', 'Add money to any goal.'), earned: deposits.length > 0, cur: Math.min(deposits.length, 1), tot: 1 },
+    { key: 's3', icon: CalendarCheck, name: L('Rajin Menabung', 'Steady Saver'), hint: L('Menabung di tiga tanggal berbeda.', 'Save on three different dates.'), earned: dates >= 3, cur: Math.min(dates, 3), tot: 3 },
+    { key: 's4', icon: TrendingUp, name: L('Setengah Jalan', 'Halfway There'), hint: L('Capai 50% di satu target.', 'Reach 50% on one goal.'), earned: best >= 50, cur: Math.min(50, Math.floor(best)), tot: 50, label: `${Math.floor(best)}% / 50%` },
+    { key: 's5', icon: Trophy, name: L('Target Tercapai', 'Goal Reached'), hint: L('Selesaikan satu target tabungan.', 'Complete a savings goal.'), earned: done, cur: done ? 1 : 0, tot: 1 }
   ]
-  const badges = challengeBadges(challenges, transactions, today)
-  const total = saving.length + badges.length
-  const got = saving.filter(x => x.earned).length + badges.filter(x => x.earned).length
+  const badges = challengeBadges(challenges, transactions, today).map((b): AchItem & { group: string } => ({ key: b.key, icon: BADGE_ICON[b.icon] || Trophy, name: b.name, hint: b.hint, earned: b.earned, cur: b.cur, tot: b.tot, group: b.group }))
+  const groups = [
+    { title: L('Tabungan', 'Savings'), items: saving },
+    { title: L('Streak hari tanpa belanja', 'No-spend streaks'), items: badges.filter(b => b.group === 'streak') },
+    { title: L('Tantangan hemat', 'Saving challenges'), items: badges.filter(b => b.group === 'win') }
+  ]
+  const total = groups.reduce((n, g) => n + g.items.length, 0)
+  const got = groups.reduce((n, g) => n + g.items.filter(i => i.earned).length, 0)
   return <section className="panel pf-achievements page-enter">
     <div className="panel-heading"><div><span className="panel-kicker">{L('LANGKAH KECIL, HASIL BESAR', 'SMALL STEPS ADD UP')}</span><h2>{L('Pencapaian', 'Achievements')}</h2></div><span className="achievement-count">{got}/{total}</span></div>
-    <div className="chl-sec"><b>{L('TABUNGAN', 'SAVINGS')}</b><span>{saving.filter(x => x.earned).length}/{saving.length}</span></div>
-    <div className="achievement-grid">{saving.map(a => <div className={`achievement-item ${a.earned ? 'earned' : ''}`} key={a.name}><div><Trophy size={17} /></div><strong>{a.name}</strong><span>{a.detail}</span><small>{a.earned ? L('Terbuka', 'Unlocked') : L('Belum terbuka', 'Not yet unlocked')}</small></div>)}</div>
-    {(['streak', 'win'] as const).map(g => <div key={g}>
-      <div className="chl-sec"><b>{g === 'streak' ? L('HARI TANPA BELANJA · STREAK', 'NO-SPEND DAYS · STREAK') : L('TANTANGAN HEMAT · KEMENANGAN', 'CHALLENGES · VICTORY')}</b><span>{g === 'streak' ? L('Berhasil berturut-turut tanpa putus', 'Succeed in a row without a break') : L('Selesaikan tantangan sampai akhir', 'Finish challenges to the end')}</span></div>
-      <div className="chl-badges">{badges.filter(b => b.group === g).map(b => <div key={b.key} className={b.earned ? 'earned' : ''}>
-        <span className="chl-badge-ic" aria-hidden="true">{b.earned || b.cur > 0 ? b.icon : '🔒'}</span><strong>{b.name}</strong><small>{b.hint}</small>
-        <div className="chl-bprog"><span style={{ width: `${b.cur / b.tot * 100}%` }} /></div><em>{b.earned ? L('Diraih ✓', 'Earned ✓') : `${b.cur}/${b.tot}`}</em>
-      </div>)}</div>
+    {groups.map(g => <div className="ach-group" key={g.title}>
+      <div className="ach-group-head"><b>{g.title}</b><span>{g.items.filter(i => i.earned).length}/{g.items.length}</span></div>
+      <div className="ach-grid">{g.items.map(i => <AchTile key={i.key} a={i} />)}</div>
     </div>)}
   </section>
 }
@@ -224,25 +239,17 @@ export function ProfilePage({ analysis: a, prefs, onChange, txCount, goals, chal
       <div className="pf-health"><span className="panel-kicker">{L('SKOR KESEHATAN', 'HEALTH SCORE')}</span><strong style={{ color: prefs.accent }}>{a.health}</strong><small>{pick(healthLabel(a.health))}</small></div>
     </section>
 
-    <div className="pf-grid">
-      <section className="panel pf-read page-enter">
-        <div className="panel-heading"><div><span className="panel-kicker">{L('SIFAT HEWANMU', 'YOUR ANIMAL TRAITS')}</span><h2>{animal.emoji} {pick(animal.name)}: {pick(animal.title)}</h2></div></div>
-        <p className="pf-trait">{pick(animal.trait)}</p>
-        <div className="pf-points">
-          <div><span><Check size={14} /> {L('Kekuatan', 'Strength')}</span><p>{pick(animal.strength)}</p></div>
-          <div className="warn"><span><ShieldAlert size={14} /> {L('Waspadai', 'Watch out')}</span><p>{pick(animal.watch)}</p></div>
-          <div className="tip"><span><Lightbulb size={14} /> {L('Saran Natasya', "Natasya's tip")}</span><p>{pick(animal.tip)}</p></div>
-        </div>
-        {prefs.mode === 'manual' && animal.key !== auto.key && <p className="pf-note"><Sparkles size={13} /> {L(`Menurut datamu, hewan aslimu adalah ${pick(auto.name)} ${auto.emoji}. Kamu memakai pilihan manual.`, `Based on your data, your true animal is the ${pick(auto.name)} ${auto.emoji}. You are using a manual pick.`)}</p>}
-        {a.alerts.length > 0 && <div className="pf-alerts">{a.alerts.map((x, i) => <p key={i}><ShieldAlert size={13} /> {pick(x)}</p>)}</div>}
-      </section>
-
-      <section className="panel pf-match page-enter">
-        <div className="panel-heading"><div><span className="panel-kicker">{L('KECOCOKAN DATA', 'DATA MATCH')}</span><h2>{L('Kemiripanmu dengan tiap hewan', 'Your similarity to each animal')}</h2></div><TrendingUp size={17} className="muted-icon" /></div>
-        {txCount < 5 ? <p className="muted-note">{L('Catat minimal 5 transaksi untuk membuka analisis hewan.', 'Log at least 5 transactions to unlock the animal analysis.')}</p> : <div className="pf-bars">{a.scores.slice(0, 5).map(s => { const an = animalOf(s.key); return <div key={s.key}><span>{an.emoji} {pick(an.name)}</span><div className="progress-track"><span style={{ width: `${s.score}%` }} /></div><strong>{s.score}%</strong></div> })}</div>}
-        <div className="pf-metrics">{metrics.map(m => <div key={m.label}><small>{m.label}</small><strong>{m.value}</strong></div>)}</div>
-      </section>
-    </div>
+    <section className="panel pf-read page-enter">
+      <div className="panel-heading"><div><span className="panel-kicker">{L('SIFAT HEWANMU', 'YOUR ANIMAL TRAITS')}</span><h2>{animal.emoji} {pick(animal.name)}: {pick(animal.title)}</h2></div></div>
+      <p className="pf-trait">{pick(animal.trait)}</p>
+      <div className="pf-points">
+        <div><span><Check size={14} /> {L('Kekuatan', 'Strength')}</span><p>{pick(animal.strength)}</p></div>
+        <div className="warn"><span><ShieldAlert size={14} /> {L('Waspadai', 'Watch out')}</span><p>{pick(animal.watch)}</p></div>
+        <div className="tip"><span><Lightbulb size={14} /> {L('Saran Natasya', "Natasya's tip")}</span><p>{pick(animal.tip)}</p></div>
+      </div>
+      {prefs.mode === 'manual' && animal.key !== auto.key && <p className="pf-note"><Sparkles size={13} /> {L(`Menurut datamu, hewan aslimu adalah ${pick(auto.name)} ${auto.emoji}. Kamu memakai pilihan manual.`, `Based on your data, your true animal is the ${pick(auto.name)} ${auto.emoji}. You are using a manual pick.`)}</p>}
+      {a.alerts.length > 0 && <div className="pf-alerts">{a.alerts.map((x, i) => <p key={i}><ShieldAlert size={13} /> {pick(x)}</p>)}</div>}
+    </section>
 
     <AchievementsSection goals={goals} challenges={challenges} transactions={transactions} today={today} />
 
@@ -253,17 +260,27 @@ export function ProfilePage({ analysis: a, prefs, onChange, txCount, goals, chal
         <label>{L('Motto keuangan', 'Money motto')}<input maxLength={60} value={prefs.motto} onChange={e => set({ motto: e.target.value })} placeholder={L('mis. Catat dulu, jajan kemudian', 'e.g. Log first, spend later')} /></label>
       </div>
       <div className="pf-row"><span className="pf-label">{L('Warna aksen', 'Accent colour')}</span><div className="pf-swatches">{ACCENTS.map(c => <button key={c} type="button" className={prefs.accent === c ? 'on' : ''} style={{ background: c }} onClick={() => set({ accent: c })} aria-label={c} aria-pressed={prefs.accent === c} />)}</div></div>
+    </section>
+
+    <details className="dash-more pf-more"><summary>{L('Lihat analisis data dan ganti hewan', 'Show data analysis and change animal')}</summary>
+    <section className="panel pf-match page-enter">
+        <div className="panel-heading"><div><span className="panel-kicker">{L('KECOCOKAN DATA', 'DATA MATCH')}</span><h2>{L('Kemiripanmu dengan tiap hewan', 'Your similarity to each animal')}</h2></div><TrendingUp size={17} className="muted-icon" /></div>
+        {txCount < 5 ? <p className="muted-note">{L('Catat minimal 5 transaksi untuk membuka analisis hewan.', 'Log at least 5 transactions to unlock the animal analysis.')}</p> : <div className="pf-bars">{a.scores.slice(0, 5).map(s => { const an = animalOf(s.key); return <div key={s.key}><span>{an.emoji} {pick(an.name)}</span><div className="progress-track"><span style={{ width: `${s.score}%` }} /></div><strong>{s.score}%</strong></div> })}</div>}
+        <div className="pf-metrics">{metrics.map(m => <div key={m.label}><small>{m.label}</small><strong>{m.value}</strong></div>)}</div>
+    </section>
+    <section className="panel pf-switch page-enter">
+      <div className="panel-heading"><div><span className="panel-kicker">{L('TAMPILAN', 'APPEARANCE')}</span><h2>{L('Ganti hewan dan bingkai', 'Change animal and frame')}</h2></div></div>
       <div className="pf-row"><span className="pf-label">{L('Bingkai', 'Frame')}</span><div className="lang-switch">{(['ring', 'glow', 'none'] as const).map(f => <button key={f} type="button" className={`secondary-button ${prefs.frame === f ? 'selected' : ''}`} aria-pressed={prefs.frame === f} onClick={() => set({ frame: f })}>{f === 'ring' ? L('Cincin', 'Ring') : f === 'glow' ? L('Bercahaya', 'Glow') : L('Polos', 'Plain')}</button>)}</div></div>
       <div className="pf-row"><span className="pf-label">{L('Pilih hewan', 'Choose animal')}</span><div className="lang-switch">
         <button type="button" className={`secondary-button ${prefs.mode === 'auto' ? 'selected' : ''}`} aria-pressed={prefs.mode === 'auto'} onClick={() => set({ mode: 'auto' })}><Sparkles size={14} /> {L('Otomatis dari datamu', 'Auto from my data')}</button>
         <button type="button" className={`secondary-button ${prefs.mode === 'manual' ? 'selected' : ''}`} aria-pressed={prefs.mode === 'manual'} onClick={() => set({ mode: 'manual', animal: animal.key })}>{L('Pilih sendiri', 'Pick myself')}</button>
       </div></div>
     </section>
-
     <section className="panel pf-catalog page-enter">
       <div className="panel-heading"><div><span className="panel-kicker">{L('KATALOG HEWAN', 'ANIMAL CATALOGUE')}</span><h2>{L('9 hewan keuangan', '9 money animals')}</h2></div></div>
       <div className="pf-cards">{ANIMALS.map(an => { const active = an.key === animal.key, mine = an.key === a.key; return <button type="button" key={an.key} className={`pf-card ${active ? 'active' : ''}`} onClick={() => set({ mode: 'manual', animal: an.key })} aria-pressed={active}>
         <span className="pf-card-emoji">{an.emoji}</span><strong>{pick(an.name)}</strong><em>{pick(an.title)}</em><small>{L('Cara mendapatkan: ', 'How to earn: ')}{pick(an.how)}</small>{mine && <i className="pf-badge">{L('Hewan aslimu', 'Your true animal')}</i>}</button> })}</div>
     </section>
+    </details>
   </div>
 }
