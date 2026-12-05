@@ -54,4 +54,3 @@
 @keyframes pie-pop-in{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes pie-spin{from{opacity:0;transform:rotate(-90deg) scale(.7)}to{opacity:1;transform:none}}
 @keyframes pie-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.pie-backdrop,.modal.pie-pop,.pie-ring,.pie-list>div{animation:none}.pie-row,.pie-others button{transition:none}}
