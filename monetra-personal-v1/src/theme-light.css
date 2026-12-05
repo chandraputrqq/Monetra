@@ -443,6 +443,5 @@ html[data-theme="light"] ::selection{background:#10b98133;color:#04140c}
 .theme-seg{display:flex;gap:8px;flex-wrap:wrap}
 .theme-seg .secondary-button{display:inline-flex;align-items:center;gap:7px}
 .theme-seg .secondary-button.selected{border-color:var(--green);color:var(--green)}
-@media(prefers-reduced-motion:reduce){html{transition:none}.theme-toggle svg{transition:none}}
 
 /* ---- Otomatis dari styles.css & theme.css ---- */
