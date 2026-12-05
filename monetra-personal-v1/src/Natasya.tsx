@@ -32,7 +32,7 @@ const QUICK: { icon: typeof Hand; key: string }[] = [
 ]
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 // 1.2 to 2 seconds: ~1.5s by default, a little longer for long answers (never feels sluggish).
-const typingDelay = (len: number) => (len < 160 ? 1200 : len < 450 ? 1500 : 1900)
+const typingDelay = (len: number) => (len < 160 ? 1700 : len < 450 ? 2100 : 2600)
 
 // **bold** inside one line
 const inline = (line: string): ReactNode[] => line.split(/(\*\*[^*]+\*\*)/g).map((part, i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part)
