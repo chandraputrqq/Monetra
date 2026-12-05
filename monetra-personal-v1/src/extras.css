@@ -369,3 +369,34 @@ html:has(.modal-backdrop){overflow:hidden}
 .natasya-drawer .nat-chips button{display:inline-flex;align-items:center;gap:7px}
 .natasya-drawer .nat-chips .nc-ic{display:grid;place-items:center;color:var(--green);font-size:inherit}
 @media(max-width:650px){.natasya-drawer .nat-quick{grid-template-columns:1fr}}
+
+/* ===== Split bill: ringkas supaya semua baris terlihat ===== */
+.sb-modal .modal-body{gap:10px}
+.sb-modal .sb-note{font-size:12.5px;line-height:1.4;margin:0}
+.sb-opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sb-opts .sb-check{margin:0;flex:1 1 auto}
+.sb-seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.sb-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .2s ease,color .2s ease}
+.sb-seg button.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:500}
+.sb-modal .sb-list{flex:none}
+.sb-modal .sb-row{padding:8px 12px;font-size:13.5px;min-height:0}
+.sb-row.total{border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.sb-row.total strong{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.sb-row.total.ok strong{color:var(--green)}
+.sb-row.total.off strong{color:#d6a45a}
+.sb-row.total em{font-style:normal;font-size:12px}
+
+/* Daftar bagian Split bill: tabel rapi, angka rata kanan */
+.sb-modal .sb-list{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2)}
+.sb-modal .sb-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:0 14px;height:40px;font-size:13.5px}
+.sb-modal .sb-row+.sb-row{border-top:1px solid var(--line)}
+.sb-modal .sb-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft)}
+.sb-modal .sb-amt{font-weight:500;font-variant-numeric:tabular-nums;text-align:right;color:var(--text)}
+.sb-modal .sb-row input{width:150px;height:30px;padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.sb-modal .sb-row.me{background:color-mix(in srgb,var(--green) 9%,transparent)}
+.sb-modal .sb-row.me .sb-name{color:var(--green)}
+.sb-modal .sb-row.total{background:transparent;height:38px}
+.sb-modal .sb-row.total .sb-name,.sb-modal .sb-row.total .sb-amt{font-size:12.5px;color:var(--muted)}
+.sb-modal .sb-row.total.ok .sb-amt{color:var(--green)}
+.sb-modal .sb-row.total.off .sb-amt{color:#d6a45a}
+.sb-hint{margin:-2px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}
