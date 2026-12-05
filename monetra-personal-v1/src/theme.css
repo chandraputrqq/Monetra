@@ -241,10 +241,6 @@ html,body{max-width:100%;overflow-x:hidden}
 }
 
 /* ---------- Aksesibilitas gerak ---------- */
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .sk{animation:none}
-}
 
 /* =====================================================================
    v2 — Sage sederhana: scrollbar sidebar, bar Profil, ikon Anggaran/Utang
@@ -330,7 +326,6 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:800px){.recap-grid{grid-template-columns:repeat(2,1fr)}}
 
 .privacy-on .icon-button.privacy-toggle{color:var(--green);border-color:#34d39966}
-@media(prefers-reduced-motion:reduce){.chl-kinds button,.chl-days button{transition:none}}
 .dashboard-grid>.recap-panel{order:3;grid-column:1/-1}
 
 /* ===== Redam cahaya hijau: samakan dengan Dasbor (kartu gelap datar, aksen sage lembut) ===== */
@@ -416,4 +411,3 @@ html,body{max-width:100%;overflow-x:hidden}
 .chl-dots-nav{display:flex;justify-content:center;gap:7px}
 .chl-dots-nav button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#ffffff26;cursor:pointer;transition:width var(--t-mid) var(--ease),background var(--t-mid)}
 .chl-dots-nav button.on{width:22px;background:var(--sage)}
-@media(prefers-reduced-motion:reduce){.chl-track.slide-next,.chl-track.slide-prev{animation:none}}
