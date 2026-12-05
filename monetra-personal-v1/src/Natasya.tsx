@@ -24,11 +24,11 @@ const FB: Record<string, [string, string]> = {
 }
 const tn = (k: string): string => { const v = t(k); return v === k && FB[k] ? FB[k][getLang() === 'id' ? 0 : 1] : v }
 const QUICK: { icon: typeof Hand; key: string }[] = [
-  { icon: Hand, key: 'n.q9' }, { icon: Sparkles, key: 'n.q10' },
-  { icon: Lightbulb, key: 'n.q1' }, { icon: ChartNoAxesCombined, key: 'n.q2' }, { icon: Coins, key: 'n.q3' }, { icon: Target, key: 'n.q4' },
+  { icon: ChartNoAxesCombined, key: 'n.q2' }, { icon: Lightbulb, key: 'n.q1' }, { icon: Coins, key: 'n.q3' }, { icon: Target, key: 'n.q4' },
   { icon: AlertTriangle, key: 'n.q5' }, { icon: Calendar, key: 'n.q6' }, { icon: TrendingDown, key: 'n.q7' },
   { icon: Search, key: 'n.q15' }, { icon: Repeat, key: 'n.q16' }, { icon: Mail, key: 'n.q17' }, { icon: PiggyBank, key: 'n.q18' },
-  { icon: TrendingUp, key: 'n.q11' }, { icon: Scale, key: 'n.q12' }, { icon: CalendarDays, key: 'n.q13' }, { icon: Trophy, key: 'n.q14' }, { icon: CircleHelp, key: 'n.q8' }
+  { icon: TrendingUp, key: 'n.q11' }, { icon: Scale, key: 'n.q12' }, { icon: CalendarDays, key: 'n.q13' }, { icon: Trophy, key: 'n.q14' },
+  { icon: Hand, key: 'n.q9' }, { icon: Sparkles, key: 'n.q10' }, { icon: CircleHelp, key: 'n.q8' }
 ]
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 // 1.2 to 2 seconds: ~1.5s by default, a little longer for long answers (never feels sluggish).
@@ -59,6 +59,7 @@ export function NatasyaChat(props: ChatProps) {
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [allQuick, setAllQuick] = useState(false)
   const [teaser, setTeaser] = useState('')
   // Tetap ter-mount ±220ms setelah ditutup supaya transisi keluar (fade/slide) bisa tampil.
   const [mounted, setMounted] = useState(open)
@@ -285,7 +286,8 @@ export function NatasyaChat(props: ChatProps) {
         </div>}
       </div>)}
       {onlyGreeting && !typing && <div className="nat-quick" aria-label={tn('n.quickLabel')}>
-        {QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true"><q.icon size={14} /></span>{tn(q.key)}</button>)}
+        {(allQuick ? QUICK : QUICK.slice(0, 6)).map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span className="nq-ic" aria-hidden="true"><q.icon size={16} /></span><span className="nq-tx">{tn(q.key)}</span></button>)}
+        <button type="button" className="nq-more" onClick={() => setAllQuick(v => !v)} aria-expanded={allQuick}>{getLang() === 'id' ? (allQuick ? 'Lebih sedikit' : 'Saran lainnya') : (allQuick ? 'Show less' : 'More suggestions')}</button>
       </div>}
       {typing && <div className="nat-msg bot nat-typing" role="status" aria-live="polite">
         <span className="nat-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -294,7 +296,7 @@ export function NatasyaChat(props: ChatProps) {
       <div ref={endRef} />
     </div>
     {!onlyGreeting && <div className="nat-chips" aria-label={tn('n.quickLabel')}>
-      {strip ? strip.map(f => <button key={f} onClick={() => send(f)}>{f}</button>) : QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span aria-hidden="true"><q.icon size={14} /></span> {tn(q.key)}</button>)}
+      {strip ? strip.map(f => <button key={f} onClick={() => send(f)}>{f}</button>) : QUICK.map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span className="nc-ic" aria-hidden="true"><q.icon size={14} /></span><span>{tn(q.key)}</span></button>)}
     </div>}
     <form className="nat-form" onSubmit={submit}>
       <input value={input} onChange={e => setInput(e.target.value)} placeholder={live ? tn('n.listening') : tn('n.placeholder')} aria-label={tn('n.placeholder')} />
