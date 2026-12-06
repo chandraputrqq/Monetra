@@ -37,6 +37,34 @@ const typingDelay = (len: number) => (len < 160 ? 1700 : len < 450 ? 2100 : 2600
 // **bold** inside one line
 const inline = (line: string): ReactNode[] => line.split(/(\*\*[^*]+\*\*)/g).map((part, i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part)
 // Each line fades in with a tiny stagger (capped) so long answers stay pleasant without feeling slow.
+// Animasi lewat Web Animations API (JavaScript): tidak bisa dimatikan oleh aturan CSS lama atau mode hemat animasi.
+const EASE = 'cubic-bezier(.2,.8,.2,1)'
+const safe = (fn: () => void) => { try { fn() } catch { /* browser lama: lewati animasi */ } }
+const enterMsg = (el: HTMLElement | null) => {
+  if (!el || el.dataset.anim) return
+  el.dataset.anim = '1'
+  safe(() => { el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE, fill: 'backwards' }) })
+}
+const enterTyping = (el: HTMLElement | null) => {
+  if (!el || el.dataset.anim) return
+  el.dataset.anim = '1'
+  safe(() => { el.animate([{ opacity: 0, transform: 'translateY(10px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.2)', fill: 'backwards' }) })
+  safe(() => { el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-2px)' }, { transform: 'translateY(0)' }], { duration: 2200, delay: 400, iterations: Infinity, easing: 'ease-in-out' }) })
+  safe(() => { el.animate([{ transform: 'translateX(-110%)' }, { transform: 'translateX(110%)' }], { duration: 1700, iterations: Infinity, easing: 'ease-in-out', pseudoElement: '::after' } as KeyframeAnimationOptions) })
+}
+const animateDots = (el: HTMLElement | null) => {
+  if (!el || el.dataset.anim) return
+  el.dataset.anim = '1'
+  Array.from(el.children).forEach((c, i) => safe(() => {
+    (c as HTMLElement).animate([
+      { transform: 'translateY(0) scale(1)', opacity: 0.35 },
+      { transform: 'translateY(-7px) scale(1.18)', opacity: 1, offset: 0.3 },
+      { transform: 'translateY(0) scale(1)', opacity: 0.35, offset: 0.6 },
+      { transform: 'translateY(0) scale(1)', opacity: 0.35 }
+    ], { duration: 1100, delay: i * 150, iterations: Infinity, easing: 'ease-in-out' })
+  }))
+}
+
 const RichText = ({ text }: { text: string }) => <>{text.split('\n').map((line, i) => line === '' ? <div key={i} className="nat-gap" /> : <div key={i} className="nat-line" style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>{inline(line)}</div>)}</>
 
 type ChatProps = {
@@ -72,6 +100,8 @@ export function NatasyaChat(props: ChatProps) {
   const timerRef = useRef<number | null>(null)
   const tokenRef = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
+  const drawerRef = useRef<HTMLElement>(null)
+  const backdropRef = useRef<HTMLButtonElement>(null)
   const propsRef = useRef(props)
   propsRef.current = props
 
@@ -133,6 +163,13 @@ export function NatasyaChat(props: ChatProps) {
     const hide = window.setTimeout(() => setTeaser(''), 12000)
     return () => { window.clearTimeout(show); window.clearTimeout(hide) }
   }, [open, ctx])
+
+  // Animasi buka laci (JavaScript, tidak bergantung CSS)
+  useEffect(() => {
+    if (!open) return
+    safe(() => { drawerRef.current?.animate([{ transform: 'translateX(44px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: EASE }) })
+    safe(() => { backdropRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' }) })
+  }, [open])
 
   // Always scroll to the newest message (also while the typing indicator is visible).
   useEffect(() => {
@@ -253,8 +290,8 @@ export function NatasyaChat(props: ChatProps) {
   const canClear = msgs.length > 1 || typing
 
   return <>
-    <button className={`natasya-backdrop ${open ? '' : 'closing'}`} aria-label={tn('n.close')} onClick={onClose} />
-    <aside className={`natasya-drawer ${open ? '' : 'closing'}`} aria-label="Natasya">
+    <button ref={backdropRef} className={`natasya-backdrop ${open ? '' : 'closing'}`} aria-label={tn('n.close')} onClick={onClose} />
+    <aside ref={drawerRef} className={`natasya-drawer ${open ? '' : 'closing'}`} aria-label="Natasya">
     <div className="nat-head">
       <div className="nat-avatar">N</div>
       <div><strong>{tn('n.title')}</strong><span>{tn('n.sub')}</span></div>
@@ -266,7 +303,7 @@ export function NatasyaChat(props: ChatProps) {
       <div className="nat-actions"><button className="secondary-button" onClick={() => setConfirmClear(false)}>{tn('n.clearNo')}</button><button className="danger-button" onClick={clearChat}>{tn('n.clearYes')}</button></div>
     </div>}
     <div className="nat-body" role="log" aria-live="polite">
-      {msgs.map(m => <div key={m.id} className={`nat-msg ${m.from}`}>
+      {msgs.map(m => <div key={m.id} ref={enterMsg} className={`nat-msg ${m.from}`}>
         {m.text && <RichText text={m.text} />}
         {m.draft && <>
           <div className="nat-draft">
@@ -293,8 +330,8 @@ export function NatasyaChat(props: ChatProps) {
         {(allQuick ? QUICK : QUICK.slice(0, 6)).map(q => <button key={q.key} onClick={() => send(tn(q.key))}><span className="nq-ic" aria-hidden="true"><q.icon size={16} /></span><span className="nq-tx">{tn(q.key)}</span></button>)}
         <button type="button" className="nq-more" onClick={() => setAllQuick(v => !v)} aria-expanded={allQuick}>{getLang() === 'id' ? (allQuick ? 'Lebih sedikit' : 'Saran lainnya') : (allQuick ? 'Show less' : 'More suggestions')}</button>
       </div>}
-      {typing && <div className="nat-msg bot nat-typing" role="status" aria-live="polite">
-        <span className="nat-dots" aria-hidden="true"><i /><i /><i /></span>
+      {typing && <div ref={enterTyping} className="nat-msg bot nat-typing" role="status" aria-live="polite">
+        <span ref={animateDots} className="nat-dots" aria-hidden="true"><i /><i /><i /></span>
         <span className="nat-typing-text">{tn('n.typing')}</span>
       </div>}
       <div ref={endRef} />
