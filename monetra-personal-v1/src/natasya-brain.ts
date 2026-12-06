@@ -211,10 +211,10 @@ export function dailyInsight(c: Ctx): string {
 
 export function greeting(c: Ctx): string {
   return [
-    tr('Halo, aku **Natasya**, teman keuanganmu di MONETRA. 👋', 'Hi, I am **Natasya**, your financial companion in MONETRA. 👋'),
+    tr('Halo, aku **Natasya**, teman keuanganmu di MONETRA.', 'Hi, I am **Natasya**, your financial companion in MONETRA.'),
     tr('Aku bisa menganalisis keuanganmu, memberi saran hemat, membantu target tabungan, dan memandu fitur MONETRA. Untuk mencatat, ketik misalnya “beli kopi 25rb tadi pagi”.', 'I can analyze your finances, suggest savings, help with goals, and guide you through MONETRA. To log something, type e.g. “coffee 25k this morning”.'),
     '',
-    tr('💡 **Insight hari ini**', '💡 **Today\'s insight**'),
+    tr('**Insight hari ini**', '**Today\'s insight**'),
     dailyInsight(c)
   ].join('\n')
 }
@@ -225,10 +225,10 @@ export function postSaveInsight(c: Ctx, tx: Tx): BotResult | null {
   if (tx.type !== 'expense') return null
   let warn = ''
   const row = d.budgetRows.find(r => r.category === tx.category)
-  if (row && row.pct >= 100) warn = tr(`⚠️ Anggaran **${row.category}** sekarang ${pct(row.pct)}, sudah melewati batas ${c.money(row.limit)}.`, `⚠️ Your **${row.category}** budget is now ${pct(row.pct)}, past the ${c.money(row.limit)} limit.`)
-  else if (row && row.pct >= 80) warn = tr(`⚠️ Anggaran **${row.category}** sudah terpakai ${pct(row.pct)}. Sisa ${c.money(row.limit - row.actual)}.`, `⚠️ Your **${row.category}** budget is ${pct(row.pct)} used. ${c.money(row.limit - row.actual)} left.`)
-  else if (d.allocated > 0 && d.util >= 80) warn = tr(`⚠️ Total anggaran bulan ini sudah terpakai ${pct(d.util)}.`, `⚠️ ${pct(d.util)} of your total budget is used.`)
-  else if (d.income > 0 && d.expenses > d.income) warn = tr('⚠️ Pengeluaran bulan ini sekarang melebihi pemasukan.', '⚠️ Spending now exceeds income this month.')
+  if (row && row.pct >= 100) warn = tr(`Anggaran **${row.category}** sekarang ${pct(row.pct)}, sudah melewati batas ${c.money(row.limit)}.`, `Your **${row.category}** budget is now ${pct(row.pct)}, past the ${c.money(row.limit)} limit.`)
+  else if (row && row.pct >= 80) warn = tr(`Anggaran **${row.category}** sudah terpakai ${pct(row.pct)}. Sisa ${c.money(row.limit - row.actual)}.`, `Your **${row.category}** budget is ${pct(row.pct)} used. ${c.money(row.limit - row.actual)} left.`)
+  else if (d.allocated > 0 && d.util >= 80) warn = tr(`Total anggaran bulan ini sudah terpakai ${pct(d.util)}.`, `${pct(d.util)} of your total budget is used.`)
+  else if (d.income > 0 && d.expenses > d.income) warn = tr('Pengeluaran bulan ini sekarang melebihi pemasukan.', 'Spending now exceeds income this month.')
   if (!warn) return null
   return { text: warn, followUps: [tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?'), tr('Anggaran saya', 'My budget')] }
 }
@@ -311,20 +311,20 @@ export function guideFor(q: string): BotResult | null {
   const hit = GUIDES.find(g => g.re.test(q))
   if (hit && HOWTO.test(q) && !/(panduan|guide).*(fitur|monetra|features?)/i.test(q)) {
     const lines = [
-      `📖 **${tr(hit.title[0], hit.title[1])}**`,
+      `**${tr(hit.title[0], hit.title[1])}**`,
       tr(hit.what[0], hit.what[1]),
       '',
       tr('**Langkah penggunaan**', '**How to use it**'),
       ...hit.steps.map((s, i) => `${i + 1}. ${tr(s[0], s[1])}`),
       '',
-      `✨ **${tr('Manfaat', 'Benefit')}:** ${tr(hit.benefit[0], hit.benefit[1])}`
+      `**${tr('Manfaat', 'Benefit')}:** ${tr(hit.benefit[0], hit.benefit[1])}`
     ]
     return { text: lines.join('\n'), followUps: [tr('Panduan fitur MONETRA', 'MONETRA feature guide'), tr('Berikan saran keuangan saya', 'Give me financial advice')] }
   }
   if (overview) {
     return {
       text: [
-        tr('❓ **Panduan fitur MONETRA**', '❓ **MONETRA feature guide**'),
+        tr('**Panduan fitur MONETRA**', '**MONETRA feature guide**'),
         tr('Tanyakan “apa fungsi …” untuk penjelasan tiap menu:', 'Ask “what does … do” for any menu:'),
         ...GUIDES.map(g => `• **${tr(g.title[0], g.title[1])}**: ${tr(g.what[0], g.what[1]).split(/[:.] /)[0].replace(/\.$/, '')}`),
         tr('• **Natasya**: chat ini. Mencatat lewat draf + tombol Simpan, analisis, dan saran.', '• **Natasya**: this chat. Log via draft + Save button, analysis, and advice.')
@@ -361,7 +361,7 @@ function financialSummary(c: Ctx): BotResult {
   if (!d.allocated) adv.push(tr('Atur anggaran per kategori di menu Anggaran Bulanan.', 'Set per-category limits in Monthly Budget.'))
   if (d.balance > 0 || d.income > 0) adv.push(tr('Siapkan dana cadangan untuk kebutuhan mendadak (targetnya 3 hingga 6 kali pengeluaran bulanan).', 'Build an emergency fund (aim for 3 to 6 months of expenses).'))
   return {
-    text: [tr(`Berdasarkan catatan ${d.when}, ini kondisimu:`, `Based on your records for ${d.when}:`), '', ...overview(c, d), '', tr('💡 **Saran Natasya**', '💡 **Natasya\'s advice**'), ...adv.slice(0, 5).map(a => `• ${a}`),
+    text: [tr(`Berdasarkan catatan ${d.when}, ini kondisimu:`, `Based on your records for ${d.when}:`), '', ...overview(c, d), '', tr('**Saran Natasya**', '**Natasya\'s advice**'), ...adv.slice(0, 5).map(a => `• ${a}`),
       '', d.savingsRate >= 20 ? tr('Kondisimu sehat. Yuk kita optimalkan bersama!', 'You are in good shape. Let\'s optimize together!') : tr('Masih ada ruang untuk membaik, dan kita bisa mulai dari langkah kecil.', 'There is room to improve, and we can start with small steps.')].join('\n'),
     followUps: [tr('Apakah keuangan saya sehat?', 'Is my financial health good?'), tr('Analisis pengeluaran saya', 'Analyze my spending'), tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?')]
   }
@@ -370,7 +370,7 @@ function financialSummary(c: Ctx): BotResult {
 function spendingAnalysis(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
   if (!d.expenses) return { text: tr(`Belum ada pengeluaran ${d.when}.`, `No expenses ${d.when} yet.`) }
-  const lines: string[] = [tr(`📊 **Analisis pengeluaran ${d.when}**`, `📊 **Spending analysis, ${d.when}**`), `${tr('Total', 'Total')}: **${c.money(d.expenses)}** (${d.expList.length} ${tr('transaksi', 'transactions')})`, '', tr('**Kategori terbesar**', '**Top categories**')]
+  const lines: string[] = [tr(`**Analisis pengeluaran ${d.when}**`, `**Spending analysis, ${d.when}**`), `${tr('Total', 'Total')}: **${c.money(d.expenses)}** (${d.expList.length} ${tr('transaksi', 'transactions')})`, '', tr('**Kategori terbesar**', '**Top categories**')]
   d.cats.slice(0, 4).forEach(([name, amt], i) => lines.push(`${i + 1}. ${name}: ${c.money(amt)} (${pct((amt / d.expenses) * 100)})`))
   if (d.prevExpenses > 0) {
     const diff = ((d.expenses - d.prevExpenses) / d.prevExpenses) * 100
@@ -383,7 +383,7 @@ function spendingAnalysis(c: Ctx): BotResult {
   const rec = recurringItems(c, d)
   if (rec.length) { lines.push('', tr('**Pengeluaran berulang**', '**Recurring expenses**'), ...rec.slice(0, 4).map(r => `• ${r.name}: ~${c.money(r.avg)}/${tr('bulan', 'month')}`)) }
   const wants = d.cats.filter(([n]) => WANTS.includes(n)).reduce((a, [, v]) => a + v, 0)
-  if (wants > 0 && d.expenses > 0) lines.push('', tr(`💡 Pengeluaran keinginan (belanja, hiburan, langganan, lainnya) ${pct((wants / d.expenses) * 100)}. Memangkas 15% saja menghemat sekitar ${c.money(wants * 0.15)}.`, `💡 Wants (shopping, entertainment, subscriptions, other) are ${pct((wants / d.expenses) * 100)} of spending. Cutting just 15% saves about ${c.money(wants * 0.15)}.`))
+  if (wants > 0 && d.expenses > 0) lines.push('', tr(`Pengeluaran keinginan (belanja, hiburan, langganan, lainnya) ${pct((wants / d.expenses) * 100)}. Memangkas 15% saja menghemat sekitar ${c.money(wants * 0.15)}.`, `Wants (shopping, entertainment, subscriptions, other) are ${pct((wants / d.expenses) * 100)} of spending. Cutting just 15% saves about ${c.money(wants * 0.15)}.`))
   if (d.isCurrent && d.daysLeft > 0) lines.push(tr(`Dengan laju ${c.money(d.dailyAvg)}/hari, pengeluaran akhir bulan diperkirakan ${c.money(d.projected)}.`, `At ${c.money(d.dailyAvg)}/day, month-end spending projects to ${c.money(d.projected)}.`))
   return { text: lines.join('\n'), followUps: [tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?'), tr('Bandingkan dengan bulan lalu', 'Compare with last month'), tr('Buatkan strategi keuangan bulan ini', 'Plan my finances this month')] }
 }
@@ -402,7 +402,7 @@ function recurringItems(c: Ctx, d: D): { name: string; avg: number }[] {
 function reduceSpending(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
   if (!d.expenses) return { text: tr('Belum ada pengeluaran untuk dipangkas. Bagus!', 'No spending to cut yet. Nice!') }
-  const lines: string[] = [tr('📉 **Cara mengurangi pengeluaran, berdasarkan datamu**', '📉 **Ways to cut spending, based on your data**')]
+  const lines: string[] = [tr('**Cara mengurangi pengeluaran, berdasarkan datamu**', '**Ways to cut spending, based on your data**')]
   let total = 0
   d.cats.filter(([n]) => WANTS.includes(n) || n === 'Food & Beverages').slice(0, 3).forEach(([name, amt]) => {
     const cut = amt * (WANTS.includes(name) ? 0.2 : 0.1); total += cut
@@ -425,14 +425,14 @@ function budgetAdvice(c: Ctx): BotResult {
     const suggestions = d.cats.slice(0, 3).map(([n, a]) => `• ${n}: ${c.money(Math.ceil((a * 0.95) / 1000) * 1000)}`)
     return { text: [tr('Kamu belum mengatur anggaran bulanan. Dari pola pengeluaranmu, batas awal yang realistis:', 'You have not set a monthly budget yet. Based on your spending, realistic starting limits:'), ...suggestions, tr('Atur di menu **Anggaran Bulanan**. Mulai dari kategori terbesar.', 'Set them in **Monthly Budget**, starting with your biggest categories.')].join('\n'), followUps: [tr('Bagaimana cara mengatur budget?', 'How do I set a budget?')] }
   }
-  const lines: string[] = [tr(`💳 **Anggaran ${d.when}**`, `💳 **Budget, ${d.when}**`), tr(`Terpakai **${pct(d.util)}** (${c.money(d.expenses)} dari ${c.money(d.allocated)}). Sisa ${c.money(Math.max(0, d.allocated - d.expenses))}.`, `**${pct(d.util)}** used (${c.money(d.expenses)} of ${c.money(d.allocated)}). ${c.money(Math.max(0, d.allocated - d.expenses))} left.`), '']
+  const lines: string[] = [tr(`**Anggaran ${d.when}**`, `**Budget, ${d.when}**`), tr(`Terpakai **${pct(d.util)}** (${c.money(d.expenses)} dari ${c.money(d.allocated)}). Sisa ${c.money(Math.max(0, d.allocated - d.expenses))}.`, `**${pct(d.util)}** used (${c.money(d.expenses)} of ${c.money(d.allocated)}). ${c.money(Math.max(0, d.allocated - d.expenses))} left.`), '']
   const over = d.budgetRows.filter(r => r.pct >= 100), near = d.budgetRows.filter(r => r.pct >= 80 && r.pct < 100)
-  if (over.length) { lines.push(tr('🔴 **Melewati batas**', '🔴 **Over limit**')); over.forEach(r => lines.push(`• ${r.category}: ${c.money(r.actual)} / ${c.money(r.limit)} (${pct(r.pct)})`)) }
-  if (near.length) { lines.push(tr('🟠 **Hampir habis**', '🟠 **Almost used up**')); near.forEach(r => lines.push(`• ${r.category}: ${pct(r.pct)}, ${tr('sisa', 'left')} ${c.money(r.limit - r.actual)}`)) }
-  if (!over.length && !near.length) lines.push(tr('🟢 Semua kategori masih aman.', '🟢 All categories are still safe.'))
+  if (over.length) { lines.push(tr('**Melewati batas**', '**Over limit**')); over.forEach(r => lines.push(`• ${r.category}: ${c.money(r.actual)} / ${c.money(r.limit)} (${pct(r.pct)})`)) }
+  if (near.length) { lines.push(tr('**Hampir habis**', '**Almost used up**')); near.forEach(r => lines.push(`• ${r.category}: ${pct(r.pct)}, ${tr('sisa', 'left')} ${c.money(r.limit - r.actual)}`)) }
+  if (!over.length && !near.length) lines.push(tr('Semua kategori masih aman.', 'All categories are still safe.'))
   const unbudgeted = d.cats.filter(([n]) => !d.budgetRows.some(r => r.category === n))
   if (unbudgeted.length) lines.push('', tr(`Belum ada batas untuk: ${unbudgeted.slice(0, 3).map(([n]) => n).join(', ')}.`, `No limit set for: ${unbudgeted.slice(0, 3).map(([n]) => n).join(', ')}.`))
-  if (over.length) lines.push('', tr('💡 **Solusi**: hentikan pengeluaran non-esensial di kategori itu, atau geser anggaran dari kategori yang masih longgar. Jangan menutupnya dengan utang.', '💡 **Fix**: pause non-essential spending there, or shift budget from a category with room. Do not cover it with debt.'))
+  if (over.length) lines.push('', tr('**Solusi**: hentikan pengeluaran non-esensial di kategori itu, atau geser anggaran dari kategori yang masih longgar. Jangan menutupnya dengan utang.', '**Fix**: pause non-essential spending there, or shift budget from a category with room. Do not cover it with debt.'))
   if (d.isCurrent && d.daysLeft > 0 && d.allocated > d.expenses) lines.push(tr(`Sisa anggaran bisa dipakai ~${c.money((d.allocated - d.expenses) / d.daysLeft)}/hari sampai akhir bulan (${d.daysLeft} hari).`, `The remaining budget allows ~${c.money((d.allocated - d.expenses) / d.daysLeft)}/day for the last ${d.daysLeft} days.`))
   return { text: lines.join('\n'), followUps: [tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?'), tr('Buatkan strategi keuangan bulan ini', 'Plan my finances this month')] }
 }
@@ -442,7 +442,7 @@ function allocationAdvice(c: Ctx, q: string): BotResult {
   const given = parseAmount(q.replace(/50\/30\/20/g, ''))
   const base = given && given.amount >= 100000 ? given.amount : d.income
   if (!base) return { text: tr('Supaya saranku tepat, berapa gaji atau pemasukan bulananmu? Contoh: “gajiku 5jt, bagaimana membaginya?”. Atau catat pemasukanmu dulu di MONETRA.', 'To give precise advice, what is your monthly income? Example: “my salary is 5m, how should I split it?”. Or log your income in MONETRA first.'), followUps: [tr('Panduan fitur MONETRA', 'MONETRA feature guide')] }
-  const lines: string[] = [tr(`🧮 **Pembagian ideal untuk ${c.money(base)}** (aturan 50/30/20)`, `🧮 **Ideal split for ${c.money(base)}** (50/30/20 rule)`),
+  const lines: string[] = [tr(`**Pembagian ideal untuk ${c.money(base)}** (aturan 50/30/20)`, `**Ideal split for ${c.money(base)}** (50/30/20 rule)`),
     tr(`• 50% kebutuhan (makan, transport, tagihan, tempat tinggal): **${c.money(base * 0.5)}**`, `• 50% needs (food, transport, bills, housing): **${c.money(base * 0.5)}**`),
     tr(`• 30% keinginan & hiburan: **${c.money(base * 0.3)}**`, `• 30% wants & fun: **${c.money(base * 0.3)}**`),
     tr(`• 20% tabungan / dana darurat / cicilan utang: **${c.money(base * 0.2)}**`, `• 20% savings / emergency fund / debt repayment: **${c.money(base * 0.2)}**`)]
@@ -462,7 +462,7 @@ function allocationAdvice(c: Ctx, q: string): BotResult {
 
 function monthStrategy(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
-  const lines: string[] = [tr(`📅 **Strategi keuangan ${d.when}**`, `📅 **Financial plan, ${d.when}**`), ...overview(c, d), '']
+  const lines: string[] = [tr(`**Strategi keuangan ${d.when}**`, `**Financial plan, ${d.when}**`), ...overview(c, d), '']
   const steps: string[] = []
   if (d.allocated > 0) {
     if (d.isCurrent && d.daysLeft > 0) steps.push(tr(`Sisa anggaran ${c.money(Math.max(0, d.allocated - d.expenses))} untuk ${d.daysLeft} hari: batas harian ~${c.money(Math.max(0, d.allocated - d.expenses) / d.daysLeft)}.`, `${c.money(Math.max(0, d.allocated - d.expenses))} budget left for ${d.daysLeft} days: ~${c.money(Math.max(0, d.allocated - d.expenses) / d.daysLeft)}/day.`))
@@ -490,10 +490,10 @@ function weeklyEval(c: Ctx): BotResult {
   if (!thisW.length) return { text: tr('Belum ada transaksi dalam 7 hari terakhir. Catat dulu supaya evaluasi mingguannya bisa kubuat.', 'No transactions in the last 7 days. Log some so I can build the weekly review.') }
   const cat = new Map<string, number>(); thisW.filter(t => t.type === 'expense').forEach(t => cat.set(t.category, (cat.get(t.category) || 0) + t.amount))
   const top = [...cat.entries()].sort((a, b) => b[1] - a[1])[0]
-  const lines = [tr('🗓️ **Evaluasi 7 hari terakhir**', '🗓️ **Last 7 days review**'), `${tr('Pemasukan', 'Income')}: ${c.money(i1)}`, `${tr('Pengeluaran', 'Spending')}: **${c.money(e1)}** (${c.money(e1 / 7)}/${tr('hari', 'day')})`]
+  const lines = [tr('**Evaluasi 7 hari terakhir**', '**Last 7 days review**'), `${tr('Pemasukan', 'Income')}: ${c.money(i1)}`, `${tr('Pengeluaran', 'Spending')}: **${c.money(e1)}** (${c.money(e1 / 7)}/${tr('hari', 'day')})`]
   if (e0 > 0) { const diff = ((e1 - e0) / e0) * 100; lines.push(tr(`Dibanding 7 hari sebelumnya: ${diff >= 0 ? 'naik' : 'turun'} ${pct(Math.abs(diff))}.`, `Vs the previous 7 days: ${diff >= 0 ? 'up' : 'down'} ${pct(Math.abs(diff))}.`)) }
   if (top) lines.push(tr(`Kategori terbesar minggu ini: ${top[0]} (${c.money(top[1])}).`, `Top category this week: ${top[0]} (${c.money(top[1])}).`))
-  lines.push(e0 > 0 && e1 > e0 * 1.2 ? tr('💡 Pengeluaran minggu ini cukup naik. Coba tahan belanja non-esensial beberapa hari.', '💡 Spending jumped this week. Try pausing non-essentials for a few days.') : tr('💡 Ritme pengeluaranmu minggu ini stabil. Pertahankan!', '💡 Your pace is steady this week. Keep going!'))
+  lines.push(e0 > 0 && e1 > e0 * 1.2 ? tr('Pengeluaran minggu ini cukup naik. Coba tahan belanja non-esensial beberapa hari.', 'Spending jumped this week. Try pausing non-essentials for a few days.') : tr('Ritme pengeluaranmu minggu ini stabil. Pertahankan!', 'Your pace is steady this week. Keep going!'))
   return { text: lines.join('\n'), followUps: [tr('Analisis pengeluaran saya', 'Analyze my spending'), tr('Buatkan strategi keuangan bulan ini', 'Plan my finances this month')] }
 }
 
@@ -501,7 +501,7 @@ function compareMonths(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
   if (!d.prevExpenses) return { text: tr('Belum ada data pengeluaran bulan sebelumnya untuk dibandingkan.', 'No spending data from the previous month to compare yet.') }
   const diff = ((d.expenses - d.prevExpenses) / d.prevExpenses) * 100
-  const lines = [tr(`📊 **${d.monthName} vs bulan sebelumnya**`, `📊 **${d.monthName} vs previous month**`), tr(`Pengeluaran: ${c.money(d.expenses)} vs ${c.money(d.prevExpenses)} (${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%)`, `Spending: ${c.money(d.expenses)} vs ${c.money(d.prevExpenses)} (${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%)`)]
+  const lines = [tr(`**${d.monthName} vs bulan sebelumnya**`, `**${d.monthName} vs previous month**`), tr(`Pengeluaran: ${c.money(d.expenses)} vs ${c.money(d.prevExpenses)} (${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%)`, `Spending: ${c.money(d.expenses)} vs ${c.money(d.prevExpenses)} (${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%)`)]
   if (d.prevIncome > 0) lines.push(tr(`Pemasukan: ${c.money(d.income)} vs ${c.money(d.prevIncome)}`, `Income: ${c.money(d.income)} vs ${c.money(d.prevIncome)}`))
   const moves = [...new Set([...d.cats.map(x => x[0]), ...d.prevCats.keys()])].map(n => [n, (d.cats.find(x => x[0] === n)?.[1] || 0) - (d.prevCats.get(n) || 0)] as [string, number]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3)
   moves.forEach(([n, v]) => lines.push(`• ${n}: ${v >= 0 ? '+' : '−'}${c.money(Math.abs(v))}`))
@@ -511,7 +511,7 @@ function compareMonths(c: Ctx): BotResult {
 function forecastAnswer(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
   if (!d.isCurrent) return { text: tr('Prediksi hanya masuk akal untuk bulan yang sedang berjalan. Pilih bulan ini di dasbor, lalu tanya lagi ya.', 'A forecast only makes sense for the current month. Select this month on the dashboard, then ask again.'), followUps: [tr('Bandingkan dengan bulan lalu', 'Compare with last month')] }
-  const lines: string[] = [tr('🔮 **Prediksi akhir bulan**', '🔮 **End-of-month forecast**')]
+  const lines: string[] = [tr('**Prediksi akhir bulan**', '**End-of-month forecast**')]
   lines.push(tr(`Hari ke-${d.dayOfMonth} dari ${d.daysInMonth}. Rata-rata belanjamu **${c.money(d.dailyAvg)}/hari**.`, `Day ${d.dayOfMonth} of ${d.daysInMonth}. You are spending **${c.money(d.dailyAvg)}/day** on average.`))
   lines.push(tr(`Kalau pola ini berlanjut, total pengeluaran bulan ini sekitar **${c.money(d.projected)}**.`, `If this pace continues, total spending this month will be about **${c.money(d.projected)}**.`))
   let remaining = 0, basis = ''
@@ -520,8 +520,8 @@ function forecastAnswer(c: Ctx): BotResult {
     remaining = d.income - d.expenses
     basis = 'income'
     lines.push(endBal >= 0
-      ? tr(`Perkiraan sisa uang di akhir bulan: **${c.money(endBal)}** ✅`, `Estimated money left at month end: **${c.money(endBal)}** ✅`)
-      : tr(`Perkiraan kekurangan di akhir bulan: **${c.money(Math.abs(endBal))}** ⚠️`, `Estimated shortfall at month end: **${c.money(Math.abs(endBal))}** ⚠️`))
+      ? tr(`Perkiraan sisa uang di akhir bulan: **${c.money(endBal)}**`, `Estimated money left at month end: **${c.money(endBal)}**`)
+      : tr(`Perkiraan kekurangan di akhir bulan: **${c.money(Math.abs(endBal))}**`, `Estimated shortfall at month end: **${c.money(Math.abs(endBal))}**`))
     if (endBal < 0 && d.dailyAvg > 0 && remaining > 0) {
       const runOut = Math.min(d.daysInMonth, d.dayOfMonth + Math.floor(remaining / d.dailyAvg))
       lines.push(tr(`Uang pemasukan bulan ini diperkirakan habis sekitar tanggal **${runOut}**.`, `This month’s income is on track to run out around the **${runOut}th**.`))
@@ -540,8 +540,8 @@ function forecastAnswer(c: Ctx): BotResult {
     lines.push(tr(`Anggaran total ${c.money(d.allocated)} diperkirakan terlampaui sekitar tanggal **${Math.min(day, d.daysInMonth)}**.`, `Your ${c.money(d.allocated)} total budget is likely to be exceeded around the **${Math.min(day, d.daysInMonth)}th**.`))
   }
   if (basis && d.daysLeft > 0) {
-    if (remaining > 0) lines.push('', tr(`💡 Agar aman sampai akhir bulan, batasi belanja ke **${c.money(remaining / d.daysLeft)}/hari** untuk ${d.daysLeft} hari ke depan.`, `💡 To stay safe until month end, keep spending to **${c.money(remaining / d.daysLeft)}/day** for the next ${d.daysLeft} days.`))
-    else lines.push('', tr('💡 Sisa uangmu sudah habis. Tahan belanja non-esensial dan prioritaskan kebutuhan pokok.', '💡 You have no money left this month. Hold off on non-essentials and cover the basics only.'))
+    if (remaining > 0) lines.push('', tr(`Agar aman sampai akhir bulan, batasi belanja ke **${c.money(remaining / d.daysLeft)}/hari** untuk ${d.daysLeft} hari ke depan.`, `To stay safe until month end, keep spending to **${c.money(remaining / d.daysLeft)}/day** for the next ${d.daysLeft} days.`))
+    else lines.push('', tr('Sisa uangmu sudah habis. Tahan belanja non-esensial dan prioritaskan kebutuhan pokok.', 'You have no money left this month. Hold off on non-essentials and cover the basics only.'))
   }
   if (d.dayOfMonth < 5) lines.push(tr('_Catatan: data baru beberapa hari, jadi prediksinya masih kasar._', '_Note: only a few days of data, so this forecast is still rough._'))
   return { text: lines.join('\n'), followUps: [tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?'), tr('Buatkan strategi keuangan bulan ini', 'Plan my finances this month')] }
@@ -549,34 +549,33 @@ function forecastAnswer(c: Ctx): BotResult {
 
 function challengeAnswer(c: Ctx): BotResult {
   const list = c.challenges || []
-  if (!list.length) return { text: tr('Kamu belum punya tantangan hemat. Buka menu **Tantangan Hemat** dan mulai satu, misalnya “7 hari tanpa belanja”. Aku bantu pantau tiap hari 💪', 'You have no saving challenges yet. Open **Saving Challenges** and start one, like “7 no-spend days”. I will help you track it every day 💪'), followUps: [tr('Apa itu tantangan hemat?', 'What are saving challenges?')] }
+  if (!list.length) return { text: tr('Kamu belum punya tantangan hemat. Buka menu **Tantangan Hemat** dan mulai satu, misalnya “7 hari tanpa belanja”. Aku bantu pantau tiap hari', 'You have no saving challenges yet. Open **Saving Challenges** and start one, like “7 no-spend days”. I will help you track it every day'), followUps: [tr('Apa itu tantangan hemat?', 'What are saving challenges?')] }
   const res = list.map(ch => ({ ch, r: evaluateChallenge(ch, c.transactions, c.today) }))
   const active = res.filter(x => x.r.status === 'active'), won = res.filter(x => x.r.status === 'won').length, failed = res.filter(x => x.r.status === 'failed').length
-  const lines = [tr('🏆 **Tantangan hemat kamu**', '🏆 **Your saving challenges**')]
+  const lines = [tr('**Tantangan hemat kamu**', '**Your saving challenges**')]
   active.forEach(({ ch, r }) => {
     const today = r.days.find(x => x.date === c.today)
-    const flag = today && today.state === 'today' ? tr('hari ini masih aman ✅', 'today is still safe ✅') : tr('mulai besok ya', 'starts later')
+    const flag = today && today.state === 'today' ? tr('hari ini masih aman', 'today is still safe') : tr('mulai besok ya', 'starts later')
     lines.push(`• **${challengeTitle(ch, c.money)}**: ${tr(`hari ke-${r.dayNumber}/${ch.days}, streak ${r.streak} hari, ${flag}`, `day ${r.dayNumber}/${ch.days}, ${r.streak}-day streak, ${flag}`)}`)
   })
   if (!active.length) lines.push(tr('Belum ada tantangan yang sedang berjalan.', 'No challenge is running right now.'))
   lines.push(tr(`Selesai: ${won} · Gagal: ${failed}`, `Finished: ${won} · Failed: ${failed}`))
   const lead = active.sort((a, b) => b.r.streak - a.r.streak)[0]
-  if (lead) lines.push('', tr(`💡 Pertahankan! Tinggal ${lead.ch.days - lead.r.dayNumber} hari lagi untuk menyelesaikan tantangan terdekatmu.`, `💡 Keep going! ${lead.ch.days - lead.r.dayNumber} more days to finish your closest challenge.`))
-  else lines.push('', tr('💡 Mau mulai yang baru? Buka menu Tantangan Hemat.', '💡 Want to start a new one? Open Saving Challenges.'))
+  if (lead) lines.push('', tr(`Pertahankan! Tinggal ${lead.ch.days - lead.r.dayNumber} hari lagi untuk menyelesaikan tantangan terdekatmu.`, `Keep going! ${lead.ch.days - lead.r.dayNumber} more days to finish your closest challenge.`))
+  else lines.push('', tr('Mau mulai yang baru? Buka menu Tantangan Hemat.', 'Want to start a new one? Open Saving Challenges.'))
   return { text: lines.join('\n'), followUps: [tr('Prediksi sisa uang bulan ini', 'Forecast my money this month'), tr('Beri aku semangat!', 'Cheer me on!')] }
 }
 
 function balanceAnswer(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
   const tail = d.balance < 0 ? tr('Saldomu negatif bulan ini. Kurangi pengeluaran dan hindari menambah utang.', 'Your balance is negative this month. Cut spending and avoid new debt.') : d.savingsRate >= 20 ? tr('Bagus, sisa dananya sehat. Sisihkan sebagian untuk tabungan.', 'Nice, a healthy surplus. Set part of it aside as savings.') : tr('Sisa dana cukup tipis, jaga laju pengeluaranmu.', 'The surplus is thin, watch your spending pace.')
-  return { text: [tr(`💵 **Ringkasan ${d.when}**`, `💵 **Summary, ${d.when}**`), ...overview(c, d), tr(`Rasio tabung: ${pct(Math.max(0, d.savingsRate))}`, `Savings rate: ${pct(Math.max(0, d.savingsRate))}`), '', tail].join('\n'), followUps: [tr('Berikan saran keuangan saya', 'Give me financial advice'), tr('Analisis pengeluaran saya', 'Analyze my spending')] }
+  return { text: [tr(`**Ringkasan ${d.when}**`, `**Summary, ${d.when}**`), ...overview(c, d), tr(`Rasio tabung: ${pct(Math.max(0, d.savingsRate))}`, `Savings rate: ${pct(Math.max(0, d.savingsRate))}`), '', tail].join('\n'), followUps: [tr('Berikan saran keuangan saya', 'Give me financial advice'), tr('Analisis pengeluaran saya', 'Analyze my spending')] }
 }
 
 function healthAnswer(c: Ctx): BotResult {
   const d0 = derive(c); const nd = needData(d0); if (nd) return nd
   const h = healthScore(c)
-  const icon = h.score >= 80 ? '🟢' : h.score >= 60 ? '🟡' : h.score >= 40 ? '🟠' : '🔴'
-  const lines = [tr(`⚠️ **Skor kesehatan keuangan ${h.d.when}**`, `⚠️ **Financial health score, ${h.d.when}**`), `${icon} **${h.score}/100** · ${h.label}`, '', tr('**Rincian**', '**Breakdown**'), ...h.parts.map(p => `• ${p.name}: ${Math.round(p.got)}/${p.max} (${p.note})`)]
+  const lines = [tr(`**Skor kesehatan keuangan ${h.d.when}**`, `**Financial health score, ${h.d.when}**`), `**${h.score}/100** · ${h.label}`, '', tr('**Rincian**', '**Breakdown**'), ...h.parts.map(p => `• ${p.name}: ${Math.round(p.got)}/${p.max} (${p.note})`)]
   const weakest = [...h.parts].sort((a, b) => (b.max - b.got) - (a.max - a.got)).filter(p => p.max - p.got >= 3).slice(0, 2)
   if (weakest.length) {
     lines.push('', tr('**Cara menaikkan skor**', '**How to raise it**'))
@@ -605,21 +604,21 @@ const goalMath = (c: Ctx, g: GoalLite) => {
 function goalsEval(c: Ctx): BotResult {
   const d = derive(c)
   if (!c.goals.length) return { text: tr('Kamu belum punya target tabungan. Buat satu di menu **Target Tabungan** (nama, jumlah target, tanggal tujuan), lalu aku bantu hitung berapa yang perlu disisihkan.', 'You have no savings goals yet. Create one in **Savings Goals** (name, target, deadline) and I will work out how much to set aside.'), followUps: [tr('Bagaimana membuat target tabungan?', 'How do I create a savings goal?')] }
-  const lines: string[] = [tr('🎯 **Evaluasi target tabungan**', '🎯 **Savings goals review**')]
+  const lines: string[] = [tr('**Evaluasi target tabungan**', '**Savings goals review**')]
   if (d.capacity > 0) lines.push(tr(`Kemampuan menabungmu rata-rata ~**${c.money(d.capacity)}/bulan**.`, `Your average saving capacity is ~**${c.money(d.capacity)}/month**.`))
   c.goals.forEach(g => {
     const p = g.target > 0 ? (g.saved / g.target) * 100 : 0
-    if (g.completed || p >= 100) { lines.push('', `✅ **${g.name}**: ${tr('tercapai!', 'achieved!')} ${c.money(g.saved)}`); return }
+    if (g.completed || p >= 100) { lines.push('', `**${g.name}**: ${tr('tercapai!', 'achieved!')} ${c.money(g.saved)}`); return }
     const m = goalMath(c, g)
     lines.push('', `**${g.name}**${g.paused ? tr(' (dijeda)', ' (paused)') : ''}: ${c.money(g.saved)} / ${c.money(g.target)} (${pct(p)})`, tr(`Sisa ${c.money(m.remaining)}`, `${c.money(m.remaining)} to go`))
-    if (m.days !== null && m.days <= 0) lines.push(tr('⏰ Tanggal tujuan sudah lewat. Pertimbangkan memperpanjang tenggat.', '⏰ The deadline has passed. Consider extending it.'))
+    if (m.days !== null && m.days <= 0) lines.push(tr('Tanggal tujuan sudah lewat. Pertimbangkan memperpanjang tenggat.', 'The deadline has passed. Consider extending it.'))
     else if (m.perMonth !== null) {
       lines.push(tr(`Agar tepat waktu: ${c.money(m.perMonth)}/bulan · ${c.money(m.perWeek!)}/minggu · ${c.money(m.perDay!)}/hari`, `To hit the deadline: ${c.money(m.perMonth)}/month · ${c.money(m.perWeek!)}/week · ${c.money(m.perDay!)}/day`))
-      if (d.capacity > 0) lines.push(d.capacity >= m.perMonth ? tr('Sesuai kemampuanmu, tetap konsisten ya 💪', 'Within your capacity, keep it consistent 💪') : tr(`Kurang ~${c.money(m.perMonth - d.capacity)}/bulan dari kemampuanmu. Tambah penghasilan, pangkas keinginan, atau perpanjang tenggat.`, `~${c.money(m.perMonth - d.capacity)}/month short of your capacity. Boost income, trim wants, or extend the deadline.`))
+      if (d.capacity > 0) lines.push(d.capacity >= m.perMonth ? tr('Sesuai kemampuanmu, tetap konsisten ya', 'Within your capacity, keep it consistent') : tr(`Kurang ~${c.money(m.perMonth - d.capacity)}/bulan dari kemampuanmu. Tambah penghasilan, pangkas keinginan, atau perpanjang tenggat.`, `~${c.money(m.perMonth - d.capacity)}/month short of your capacity. Boost income, trim wants, or extend the deadline.`))
     }
   })
   const motiv = c.goals.some(g => g.target > 0 && g.saved / g.target >= 0.5 && g.saved < g.target) ? tr('Kamu sudah melewati separuh jalan di salah satu target. Terus lanjut!', 'You are past halfway on a goal. Keep going!') : tr('Mulai kecil tidak apa-apa. Yang penting rutin.', 'Starting small is fine. Consistency matters most.')
-  lines.push('', `✨ ${motiv}`)
+  lines.push('', `${motiv}`)
   return { text: lines.join('\n'), followUps: [tr('Bagaimana cara meningkatkan tabungan?', 'How can I increase my savings?'), tr('Buatkan strategi keuangan bulan ini', 'Plan my finances this month')] }
 }
 
@@ -629,7 +628,7 @@ function savingsSim(c: Ctx, q: string): BotResult | null {
   const tgt = q.match(new RegExp(`(?:target|untuk|ingin|mau|beli|capai|goal)\\s*(?:sebesar|senilai|rp\\.?)?\\s*${AMT}`, 'i'))
   const monthlyOf = (n: number, u: string) => (u === 'week' ? n * 4.345 : u === 'day' ? n * 30.44 : n)
   if (!per && !tgt) return null
-  const lines: string[] = [tr('🧮 **Simulasi tabungan**', '🧮 **Savings simulation**')]
+  const lines: string[] = [tr('**Simulasi tabungan**', '**Savings simulation**')]
   const target = tgt ? toNumber(tgt[0].replace(/^[^\d]*/, '')) : 0
   const contribution = per && perUnit ? monthlyOf(toNumber(per[0]), perUnit) : 0
   if (target > 0 && contribution > 0) {
@@ -649,7 +648,7 @@ function savingsSim(c: Ctx, q: string): BotResult | null {
 
 function savingsImprove(c: Ctx): BotResult {
   const d = derive(c); const nd = needData(d); if (nd) return nd
-  const lines: string[] = [tr('💰 **Cara meningkatkan tabunganmu**', '💰 **Ways to grow your savings**')]
+  const lines: string[] = [tr('**Cara meningkatkan tabunganmu**', '**Ways to grow your savings**')]
   if (d.income > 0) lines.push(tr(`Rasio tabungmu ${d.when}: **${pct(Math.max(0, d.savingsRate))}** (${c.money(Math.max(0, d.balance))}). Targetnya 20% atau ${c.money(d.income * 0.2)}.`, `Your savings rate ${d.when}: **${pct(Math.max(0, d.savingsRate))}** (${c.money(Math.max(0, d.balance))}). Target is 20%, or ${c.money(d.income * 0.2)}.`))
   if (d.capacity > 0) lines.push(tr(`Kemampuan menabung rata-rata: ~${c.money(d.capacity)}/bulan (${c.money(d.capacity / 4.345)}/minggu, ${c.money(d.capacity / 30.44)}/hari).`, `Average saving capacity: ~${c.money(d.capacity)}/month (${c.money(d.capacity / 4.345)}/week, ${c.money(d.capacity / 30.44)}/day).`))
   lines.push('', tr('**Strategi**', '**Strategies**'), tr('1. Bayar dirimu dulu: pindahkan tabungan begitu pemasukan masuk.', '1. Pay yourself first: move savings as soon as income arrives.'))
@@ -666,13 +665,13 @@ function debtAdvice(c: Ctx, q: string): BotResult {
   const d = derive(c); const o = d.owed
   const edu = /edukasi|apa itu|belajar|tips|learn|educat|manage|kelola|mengelola/i.test(q)
   if (!c.debts.length && !edu) return { text: tr('Belum ada catatan utang atau piutang. Catat di menu **Utang** (nama, jumlah, jatuh tempo), lalu aku bisa membantu menyusun prioritas dan simulasi pembayaran.', 'No debt records yet. Add them in **Debts** (person, amount, due date) and I can help prioritize and simulate repayments.'), followUps: [tr('Bagaimana cara menggunakan menu Utang?', 'How do I use Debts?')] }
-  const lines: string[] = [tr('🧾 **Manajemen utang**', '🧾 **Debt management**')]
+  const lines: string[] = [tr('**Manajemen utang**', '**Debt management**')]
   if (c.debts.length) {
     lines.push(tr(`Utangmu: **${c.money(o.iOwe)}** (${o.borrowed.length} catatan) · Piutang: **${c.money(o.owedToMe)}** (${o.lent.length} catatan)`, `You owe: **${c.money(o.iOwe)}** (${o.borrowed.length}) · Owed to you: **${c.money(o.owedToMe)}** (${o.lent.length})`))
     if (o.borrowed.length) {
       const order = [...o.borrowed].sort((a, b) => ((a.due && a.due < c.today ? 0 : 1) - (b.due && b.due < c.today ? 0 : 1)) || (a.due || '9999').localeCompare(b.due || '9999') || remainingOf(a) - remainingOf(b))
       lines.push('', tr('**Urutan pembayaran yang disarankan**', '**Suggested repayment order**'))
-      order.slice(0, 5).forEach((x, i) => lines.push(`${i + 1}. ${x.person}: ${c.money(remainingOf(x))}${x.due ? ` · ${tr('jatuh tempo', 'due')} ${x.due}${x.due < c.today ? ' ⚠️' : ''}` : ''}`))
+      order.slice(0, 5).forEach((x, i) => lines.push(`${i + 1}. ${x.person}: ${c.money(remainingOf(x))}${x.due ? ` · ${tr('jatuh tempo', 'due')} ${x.due}${x.due < c.today ? '' : ''}` : ''}`))
       lines.push(tr('Dahulukan yang lewat atau paling dekat jatuh tempo, lalu yang nominalnya terkecil agar beban cepat berkurang.', 'Pay overdue or nearest-due first, then the smallest balance to clear obligations quickly.'))
       const pay = parseAmount(q)
       const budget = pay && pay.amount >= 10000 ? pay.amount : d.capacity * 0.5
@@ -680,9 +679,9 @@ function debtAdvice(c: Ctx, q: string): BotResult {
         const months = Math.ceil(o.iOwe / budget)
         lines.push('', tr(`**Simulasi**: dengan ${c.money(budget)}/bulan${pay ? '' : ' (50% kemampuan menabungmu)'}, seluruh utang lunas sekitar **${months} bulan**.`, `**Simulation**: at ${c.money(budget)}/month${pay ? '' : ' (50% of your saving capacity)'}, all debt clears in about **${months} months**.`), tr('Hitungan ini tanpa bunga, karena MONETRA tidak mencatat bunga.', 'No interest is included, since MONETRA does not record interest.'))
       } else lines.push('', tr('Aku belum bisa menyimulasikan karena belum ada sisa dana bulanan. Sebutkan nominal cicilan, misalnya “simulasi bayar utang 500rb per bulan”.', 'I cannot simulate yet as there is no monthly surplus. Give an amount, e.g. “simulate paying 500k a month”.'))
-      if (d.income > 0 && o.iOwe > d.income * 0.3) lines.push('', tr('⚠️ Total utang sudah di atas 30% pemasukan bulanan. Hindari utang baru sampai turun.', '⚠️ Total debt is over 30% of monthly income. Avoid new debt until it drops.'))
+      if (d.income > 0 && o.iOwe > d.income * 0.3) lines.push('', tr('Total utang sudah di atas 30% pemasukan bulanan. Hindari utang baru sampai turun.', 'Total debt is over 30% of monthly income. Avoid new debt until it drops.'))
     }
-    if (o.overdueL.length) lines.push('', tr(`📩 ${o.overdueL.length} piutang sudah lewat jatuh tempo. Pertimbangkan menagihnya.`, `📩 ${o.overdueL.length} receivable(s) are past due. Consider following up.`))
+    if (o.overdueL.length) lines.push('', tr(`${o.overdueL.length} piutang sudah lewat jatuh tempo. Pertimbangkan menagihnya.`, `${o.overdueL.length} receivable(s) are past due. Consider following up.`))
   }
   if (edu || !c.debts.length) lines.push('', tr('**Prinsip dasar**', '**Basics**'), tr('• Utang untuk kebutuhan produktif lebih aman daripada untuk gaya hidup.', '• Debt for productive needs is safer than for lifestyle.'), tr('• Cicilan total sebaiknya di bawah 30% pemasukan.', '• Keep total repayments under 30% of income.'), tr('• Jangan menutup utang dengan utang baru.', '• Never cover debt with new debt.'))
   return { text: lines.join('\n'), followUps: [tr('Apakah keuangan saya sehat?', 'Is my financial health good?'), tr('Berikan saran keuangan saya', 'Give me financial advice')] }
@@ -691,7 +690,7 @@ function debtAdvice(c: Ctx, q: string): BotResult {
 function savingTips(c: Ctx): BotResult {
   const d = derive(c)
   const base: string[] = [tr('Catat setiap pengeluaran, sekecil apa pun.', 'Log every expense, however small.'), tr('Pisahkan tabungan di awal bulan (bayar dirimu dulu).', 'Separate savings at the start of the month (pay yourself first).'), tr('Bedakan kebutuhan dan keinginan sebelum membeli; tunda 24 jam untuk keinginan.', 'Separate needs from wants before buying; wait 24 hours on wants.'), tr('Pasang batas anggaran per kategori di Anggaran Bulanan.', 'Set per-category limits in Monthly Budget.'), tr('Tinjau langganan rutin tiap bulan.', 'Review recurring subscriptions monthly.')]
-  const lines = [tr('💡 **Cara menghemat uang**', '💡 **How to save money**'), ...base.map(b => `• ${b}`)]
+  const lines = [tr('**Cara menghemat uang**', '**How to save money**'), ...base.map(b => `• ${b}`)]
   if (d.hasAny && d.cats[0]) lines.push('', tr(`Dari datamu, titik awal terbaik adalah **${d.cats[0][0]}** (${c.money(d.cats[0][1])}).`, `From your data, the best place to start is **${d.cats[0][0]}** (${c.money(d.cats[0][1])}).`))
   return { text: lines.join('\n'), followUps: [tr('Analisis pengeluaran saya', 'Analyze my spending'), tr('Bagaimana mengurangi pengeluaran?', 'How can I reduce spending?'), tr('Bagaimana membagi uang untuk kebutuhan, tabungan, dan hiburan?', 'How should I split money between needs, savings, and fun?')] }
 }
@@ -732,12 +731,12 @@ function smartAnswer(c: Ctx, q: string): BotResult | null {
       if (needs + wants <= 100) return { text: tr(`Ubah pembagian amplop jadi **${needs}% kebutuhan**, **${wants}% keinginan**, **${100 - needs - wants}% tabungan**? Tekan konfirmasi ya.`, `Change the envelope split to **${needs}% needs**, **${wants}% wants**, **${100 - needs - wants}% savings**? Please confirm.`), action: { kind: 'plan', needs, wants } }
     }
     const env = envelope(c.transactions, c.month, plan)
-    if (env.income <= 0) return { text: tr('💌 **Amplop gaji**\nBelum ada pemasukan bulan ini. Catat gaji dulu (mis. “gaji 5jt”) supaya amplopnya terhitung.', '💌 **Salary envelopes**\nNo income this month yet. Log your salary first (e.g. “salary 5m”) so the envelopes can be filled.'), followUps: [tr('Prediksi sisa uang bulan ini.', 'Forecast my money this month.')] }
+    if (env.income <= 0) return { text: tr('**Amplop gaji**\nBelum ada pemasukan bulan ini. Catat gaji dulu (mis. “gaji 5jt”) supaya amplopnya terhitung.', '**Salary envelopes**\nNo income this month yet. Log your salary first (e.g. “salary 5m”) so the envelopes can be filled.'), followUps: [tr('Prediksi sisa uang bulan ini.', 'Forecast my money this month.')] }
     const rows = env.rows.map(r => {
       const over = r.key !== 'save' && r.planned > 0 && r.actual > r.planned
-      return `• **${r.label} ${r.pct}%**: ${c.money(r.actual)} / ${c.money(r.planned)}${over ? ' ⚠️' : ''}`
+      return `• **${r.label} ${r.pct}%**: ${c.money(r.actual)} / ${c.money(r.planned)}${over ? tr(' (melewati rencana)', ' (over plan)') : ''}`
     })
-    return { text: [tr(`💌 **Amplop gaji** (dari pemasukan ${c.money(env.income)})`, `💌 **Salary envelopes** (from income of ${c.money(env.income)})`), ...rows, '', tr('Ingin ubah pembagiannya? Tulis mis. “amplop 60/30”, artinya 60% kebutuhan dan 30% keinginan.', 'Want a different split? Write e.g. “envelope 60/30”: 60% needs and 30% wants.')].join('\n'), followUps: [tr('Amplop 60/30', 'Envelope 60/30'), tr('Pembulatan tabungan', 'Round-up savings')] }
+    return { text: [tr(`**Amplop gaji** (dari pemasukan ${c.money(env.income)})`, `**Salary envelopes** (from income of ${c.money(env.income)})`), ...rows, '', tr('Ingin ubah pembagiannya? Tulis mis. “amplop 60/30”, artinya 60% kebutuhan dan 30% keinginan.', 'Want a different split? Write e.g. “envelope 60/30”: 60% needs and 30% wants.')].join('\n'), followUps: [tr('Amplop 60/30', 'Envelope 60/30'), tr('Pembulatan tabungan', 'Round-up savings')] }
   }
 
   if (/pembulatan|bulatkan|round.?up|receh/.test(l)) {
@@ -745,7 +744,7 @@ function smartAnswer(c: Ctx, q: string): BotResult | null {
     const ru = roundUp(c.transactions, c.month, step)
     const avail = Math.max(0, ru.total - ((c.roundDone || {})[c.month] || 0))
     const open = c.goals.filter(g => g.saved < g.target && !g.paused && !g.completed)
-    const head = tr(`🪙 **Pembulatan tabungan** (dibulatkan ke ${c.money(step)})\n${ru.count} pengeluaran bulan ini menghasilkan ${c.money(ru.total)}. Siap dipindahkan: **${c.money(avail)}**.`, `🪙 **Round-up savings** (rounded to ${c.money(step)})\n${ru.count} expenses this month make ${c.money(ru.total)}. Ready to move: **${c.money(avail)}**.`)
+    const head = tr(`**Pembulatan tabungan** (dibulatkan ke ${c.money(step)})\n${ru.count} pengeluaran bulan ini menghasilkan ${c.money(ru.total)}. Siap dipindahkan: **${c.money(avail)}**.`, `**Round-up savings** (rounded to ${c.money(step)})\n${ru.count} expenses this month make ${c.money(ru.total)}. Ready to move: **${c.money(avail)}**.`)
     if (avail <= 0) return { text: head, followUps: [tr('Target tabungan saya', 'My savings goals')] }
     if (open.length === 0) return { text: head + '\n' + tr('Buat target tabungan dulu untuk menampung pembulatan.', 'Create a savings goal first to receive the round-up.') }
     const g = open[0]
@@ -754,9 +753,9 @@ function smartAnswer(c: Ctx, q: string): BotResult | null {
 
   if (/langganan|subscription/.test(l)) {
     const unusedYear = subs.rules.filter(r => marks[r.name] === 'unused').reduce((a, r) => a + r.monthly * 12, 0)
-    const lines: string[] = [tr('🔁 **Langganan**', '🔁 **Subscriptions**')]
+    const lines: string[] = [tr('**Langganan**', '**Subscriptions**')]
     if (subs.rules.length === 0 && subs.detected.length === 0) lines.push(tr('Belum ada langganan. Tambahkan transaksi berulang untuk tagihan rutin.', 'No subscriptions yet. Add recurring transactions for regular bills.'))
-    subs.rules.forEach(r => lines.push(`• **${r.name}**: ${c.money(r.monthly)}/${tr('bln', 'mo')} · ${c.money(r.monthly * 12)}/${tr('thn', 'yr')} · ${cat(r.category)}${marks[r.name] === 'unused' ? ' ❌' : marks[r.name] === 'used' ? ' ✅' : ''}`))
+    subs.rules.forEach(r => lines.push(`• **${r.name}**: ${c.money(r.monthly)}/${tr('bln', 'mo')} · ${c.money(r.monthly * 12)}/${tr('thn', 'yr')} · ${cat(r.category)}${marks[r.name] === 'unused' ? ' · ' + tr('jarang dipakai', 'rarely used') : marks[r.name] === 'used' ? ' · ' + tr('dipakai', 'in use') : ''}`))
     if (unusedYear > 0) lines.push('', tr(`Kalau yang tidak dipakai dihentikan, kamu hemat **${c.money(unusedYear)}** per tahun.`, `Cancelling what you do not use saves **${c.money(unusedYear)}** a year.`))
     if (subs.detected.length) { lines.push('', tr('Terdeteksi berulang, belum jadi transaksi berulang:', 'Looks recurring, not set up yet:')); subs.detected.forEach(d => lines.push(`• **${d.name}**: ≈ ${c.money(d.monthly)} ${tr(`tiap bulan selama ${d.months} bulan`, `monthly for ${d.months} months`)}`)) }
     if (subs.rules.length) lines.push('', tr(`Tulis mis. “tandai ${subs.rules[0].name} tidak dipakai” untuk menandai.`, `Write e.g. “mark ${subs.rules[0].name} not using” to flag one.`))
@@ -765,12 +764,12 @@ function smartAnswer(c: Ctx, q: string): BotResult | null {
 
   if (/janggal|anomali|anomaly|aneh|tidak biasa|unusual|lonjakan|spike/.test(l)) {
     const list = findAnomalies(c.transactions, c.today, c.money, cat)
-    if (list.length === 0) return { text: tr('🔎 **Pengeluaran janggal**\nBelum ada yang janggal. Pengeluaranmu terlihat wajar. 💚\n\nCatatan: butuh minimal 5 transaksi per kategori dalam 4 bulan terakhir agar perbandingannya adil.', '🔎 **Unusual spending**\nNothing unusual. Your spending looks normal. 💚\n\nNote: needs at least 5 transactions per category in the last 4 months for a fair comparison.'), followUps: [tr('Langganan saya', 'My subscriptions')] }
-    return { text: [tr('🔎 **Pengeluaran janggal**', '🔎 **Unusual spending**'), ...list.map(a => `• **${a.title}**: ${a.detail}`)].join('\n'), followUps: [tr('Analisis pengeluaran saya', 'Analyze my spending'), tr('Saran hemat', 'Saving tips')] }
+    if (list.length === 0) return { text: tr('**Pengeluaran janggal**\nBelum ada yang janggal. Pengeluaranmu terlihat wajar.\n\nCatatan: butuh minimal 5 transaksi per kategori dalam 4 bulan terakhir agar perbandingannya adil.', '**Unusual spending**\nNothing unusual. Your spending looks normal.\n\nNote: needs at least 5 transactions per category in the last 4 months for a fair comparison.'), followUps: [tr('Langganan saya', 'My subscriptions')] }
+    return { text: [tr('**Pengeluaran janggal**', '**Unusual spending**'), ...list.map(a => `• **${a.title}**: ${a.detail}`)].join('\n'), followUps: [tr('Analisis pengeluaran saya', 'Analyze my spending'), tr('Saran hemat', 'Saving tips')] }
   }
 
   // Menu asisten pintar
-  return { text: tr('🧠 **Asisten pintar Natasya**\nSemua dihitung lokal dari datamu. Aku bisa:\n• Mencari pengeluaran janggal\n• Merangkum langganan dan potensi hemat\n• Membagi gaji ke amplop kebutuhan, keinginan, tabungan\n• Membulatkan pengeluaran jadi tabungan\n• Mencatat lewat suara: tekan ikon mikrofon di kolom ketik', '🧠 **Natasya smart assistant**\nEverything is computed locally from your data. I can:\n• Spot unusual spending\n• Summarize subscriptions and savings potential\n• Split your salary into needs, wants, and savings envelopes\n• Round expenses up into savings\n• Log by voice: tap the microphone icon in the text box'), followUps: [tr('Pengeluaran janggal', 'Unusual spending'), tr('Langganan saya', 'My subscriptions'), tr('Amplop gaji', 'Salary envelopes'), tr('Pembulatan tabungan', 'Round-up savings')] }
+  return { text: tr('**Asisten pintar Natasya**\nSemua dihitung lokal dari datamu. Aku bisa:\n• Mencari pengeluaran janggal\n• Merangkum langganan dan potensi hemat\n• Membagi gaji ke amplop kebutuhan, keinginan, tabungan\n• Membulatkan pengeluaran jadi tabungan\n• Mencatat lewat suara: tekan ikon mikrofon di kolom ketik', '**Natasya smart assistant**\nEverything is computed locally from your data. I can:\n• Spot unusual spending\n• Summarize subscriptions and savings potential\n• Split your salary into needs, wants, and savings envelopes\n• Round expenses up into savings\n• Log by voice: tap the microphone icon in the text box'), followUps: [tr('Pengeluaran janggal', 'Unusual spending'), tr('Langganan saya', 'My subscriptions'), tr('Amplop gaji', 'Salary envelopes'), tr('Pembulatan tabungan', 'Round-up savings')] }
 }
 
 export function answerQuestion(c: Ctx, raw: string): BotResult {
@@ -781,27 +780,27 @@ export function answerQuestion(c: Ctx, raw: string): BotResult {
     const h = new Date().getHours()
     const tod = h < 11 ? tr('pagi', 'morning') : h < 15 ? tr('siang', 'afternoon') : h < 18 ? tr('sore', 'evening') : tr('malam', 'night')
     const id = [
-      `Hai juga! 👋 Selamat ${tod}! Aku Natasya. Senang banget kamu menyapaku.`,
-      `Halo, ${tod}! ✨ Natasya siap menemanimu ngurus keuangan hari ini.`,
-      `Heiii, kamu datang! 💚 Selamat ${tod}. Mau cek anggaran atau catat pengeluaran?`,
-      `Hai! 🌷 Selamat ${tod}. Aku lagi nungguin kamu lho. Ada cerita keuangan apa hari ini?`,
-      `Hola! 😄 Selamat ${tod}. Yuk, bikin hari ini lebih hemat dan lebih happy bareng aku.`
+      `Hai juga! Selamat ${tod}! Aku Natasya. Senang banget kamu menyapaku.`,
+      `Halo, ${tod}! Natasya siap menemanimu ngurus keuangan hari ini.`,
+      `Heiii, kamu datang! Selamat ${tod}. Mau cek anggaran atau catat pengeluaran?`,
+      `Hai! Selamat ${tod}. Aku lagi nungguin kamu lho. Ada cerita keuangan apa hari ini?`,
+      `Hola! Selamat ${tod}. Yuk, bikin hari ini lebih hemat dan lebih happy bareng aku.`
     ]
     const en = [
-      `Hi there! 👋 Good ${tod}! I am Natasya. So happy you said hello.`,
-      `Hello, good ${tod}! ✨ Natasya is ready to help with your money today.`,
-      `Heyyy, you are here! 💚 Good ${tod}. Want to check your budget or log an expense?`,
-      `Hi! 🌷 Good ${tod}. I was waiting for you. Any money stories today?`,
-      `Hola! 😄 Good ${tod}. Let us make today thriftier and happier together.`
+      `Hi there! Good ${tod}! I am Natasya. So happy you said hello.`,
+      `Hello, good ${tod}! Natasya is ready to help with your money today.`,
+      `Heyyy, you are here! Good ${tod}. Want to check your budget or log an expense?`,
+      `Hi! Good ${tod}. I was waiting for you. Any money stories today?`,
+      `Hola! Good ${tod}. Let us make today thriftier and happier together.`
     ]
     const pool = getLang() === 'id' ? id : en
-    return { text: pool[Math.floor(Math.random() * pool.length)] + '\n\n✨ ' + pickQuote(), followUps: [tr('Beri aku semangat!', 'Cheer me on!'), tr('Berikan saran keuangan saya', 'Give me financial advice'), tr('Panduan fitur MONETRA', 'MONETRA feature guide')] }
+    return { text: pool[Math.floor(Math.random() * pool.length)] + '\n\n' + pickQuote(), followUps: [tr('Beri aku semangat!', 'Cheer me on!'), tr('Berikan saran keuangan saya', 'Give me financial advice'), tr('Panduan fitur MONETRA', 'MONETRA feature guide')] }
   }
   if (MOTIVATE.test(l)) {
     const kind = /romantis|romantic|gombal|sayang/.test(l) ? 'romantic' : undefined
-    return { text: '✨ ' + pickQuote(kind), followUps: [tr('Beri aku semangat lagi!', 'Cheer me on again!'), tr('Kata-kata romantis dong', 'Something romantic please'), tr('Sisa saldo', 'Remaining balance')] }
+    return { text: '' + pickQuote(kind), followUps: [tr('Beri aku semangat lagi!', 'Cheer me on again!'), tr('Kata-kata romantis dong', 'Something romantic please'), tr('Sisa saldo', 'Remaining balance')] }
   }
-  if (/^(terima kasih|makasih|thanks|thank you|thx)/.test(l)) return { text: tr('Sama-sama! Senang bisa membantu 😊', 'You are welcome! Happy to help 😊') }
+  if (/^(terima kasih|makasih|thanks|thank you|thx)/.test(l)) return { text: tr('Sama-sama! Senang bisa membantu', 'You are welcome! Happy to help') }
   if (/(hapus|bersihkan|clear|reset|delete).{0,10}(chat|percakapan|obrolan)/.test(l)) return { text: tr('Untuk menghapus percakapan, tekan ikon tempat sampah di kanan atas chat ini. Transaksi yang sudah tersimpan tidak ikut terhapus.', 'To clear the conversation, press the trash icon at the top right of this chat. Saved transactions are not affected.') }
 
   if (!(amt && !/amplop|envelope|tandai|mark/i.test(l))) { const sm = smartAnswer(c, q); if (sm) return sm }
