@@ -137,7 +137,11 @@ export function NatasyaChat(props: ChatProps) {
   // Always scroll to the newest message (also while the typing indicator is visible).
   useEffect(() => {
     const body = endRef.current?.parentElement
-    if (body) body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' })
+    if (!body) return
+    // Pesan kita sendiri atau bubble mengetik: langsung ke bawah (tidak terpotong). Jawaban Natasya: gulir halus.
+    const last = msgs[msgs.length - 1]
+    const instant = typing || !last || last.from === 'me'
+    body.scrollTo({ top: body.scrollHeight, behavior: instant ? 'auto' : 'smooth' })
   }, [msgs, typing, open])
 
   const botReply = (compute: () => BotResult) => {
