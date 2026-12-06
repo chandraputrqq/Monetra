@@ -446,3 +446,7 @@ html:has(.modal-backdrop){overflow:hidden}
 /* Jawaban Natasya muncul baris demi baris dengan geser halus */
 .natasya-drawer .nat-line{animation:nat-line-rise .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes nat-line-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* ===== Natasya mengetik: bubble ringkas (bukan strip selebar chat) ===== */
+.natasya-drawer .nat-msg.nat-typing{display:inline-flex;align-self:flex-start;width:fit-content;max-width:none;padding:12px 18px;border-radius:18px 18px 18px 6px}
+.natasya-drawer .nat-body{padding-bottom:24px}
