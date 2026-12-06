@@ -450,3 +450,17 @@ html:has(.modal-backdrop){overflow:hidden}
 /* ===== Natasya mengetik: bubble ringkas (bukan strip selebar chat) ===== */
 .natasya-drawer .nat-msg.nat-typing{display:inline-flex;align-self:flex-start;width:fit-content;max-width:none;padding:12px 18px;border-radius:18px 18px 18px 6px}
 .natasya-drawer .nat-body{padding-bottom:24px}
+
+/* ===== Pastikan animasi chat & sidebar tetap jalan walau file CSS lama (styles.css/theme.css) masih mematikannya di mode hemat animasi ===== */
+.natasya-drawer .nat-body{scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce){
+  .natasya-drawer{animation-duration:.3s!important;animation-iteration-count:1!important}
+  .natasya-drawer .nat-msg{animation-duration:.42s!important;animation-iteration-count:1!important}
+  .natasya-drawer .nat-line{animation-duration:.5s!important;animation-iteration-count:1!important}
+  .natasya-drawer .nat-msg.nat-typing{animation-name:nat-typing-pop,nat-typing-float!important;animation-duration:.38s,2.2s!important;animation-iteration-count:1,infinite!important}
+  .natasya-drawer .nat-typing::after{animation:nat-typing-sheen 1.7s ease-in-out infinite!important}
+  .natasya-drawer .nat-dots i{animation:nat-dot-bounce 1.1s ease-in-out infinite!important;opacity:.35}
+  .natasya-drawer .nat-dots i:nth-child(2){animation-delay:.15s!important}
+  .natasya-drawer .nat-dots i:nth-child(3){animation-delay:.3s!important}
+  .app-shell .brand-toggle .brand-mark{animation-duration:.55s!important;animation-iteration-count:1!important}
+}
